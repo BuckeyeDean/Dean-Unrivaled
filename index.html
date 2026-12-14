@@ -306,7 +306,7 @@
     <div class="subtitle" id="headerSubtitle">Season 3 • Starts Jan 8, 2027 • 6-Wk Regular + 2-Wk Playoffs • 9 Active + 1 IR</div>
     <div class="status-row">
       <span id="syncBadge" class="sync-badge"><span class="dot"></span><span id="syncText">Connecting...</span></span>
-      <span id="commishBadge" class="pill" style="display:none;">Commish Unlocked</span>
+      <span id="commishBadge" class="pill green" style="display:none;">Commish Unlocked</span>
     </div>
     <div class="controls-bar">
       <label class="inline" for="viewingTeamSelect">Viewing Team:</label>
@@ -535,6 +535,15 @@
       autoLockAtTip: true
     };
 
+    function buildDefaultTeams() {
+      return [
+        { id: "t0", manager: "David", name: "David's 3v3", roster: [], ir: [] },
+        { id: "t1", manager: "Grace", name: "Grace's 3v3", roster: [], ir: [] },
+        { id: "t2", manager: "Erin", name: "Erin's 3v3", roster: [], ir: [] },
+        { id: "t3", manager: "Joey", name: "Joey's 3v3", roster: [], ir: [] }
+      ];
+    }
+
     // =========================================================================
     // 4. DEFAULT LEAGUE STATE
     // =========================================================================
@@ -542,12 +551,7 @@
       return {
         commishPin: DEFAULT_COMMISH_PIN,
         settings: { ...DEFAULT_SETTINGS },
-        teams: [
-          { id: "t0", manager: "David", name: "David's 3v3", roster: [], ir: [] },
-          { id: "t1", manager: "Grace", name: "Grace's 3v3", roster: [], ir: [] },
-          { id: "t2", manager: "Erin", name: "Erin's 3v3", roster: [], ir: [] },
-          { id: "t3", manager: "Joey", name: "Joey's 3v3", roster: [], ir: [] }
-        ],
+        teams: buildDefaultTeams(),
         players: DEFAULT_PLAYERS,
         regularSchedule: { ...DEFAULT_REGULAR_SCHEDULE },
         lineups: {},
@@ -593,8 +597,27 @@
     function getSchedulePairsForWeek(weekNum) {
       const sched = state.regularSchedule || DEFAULT_REGULAR_SCHEDULE;
       const rawPairs = sched[weekNum] || sched[String(weekNum)] || DEFAULT_REGULAR_SCHEDULE[weekNum] || [];
-      if (!Array.isArray(rawPairs)) return Object.values(rawPairs);
-      return rawPairs.filter(pair => Array.isArray(pair) && pair.length >= 2);
+      const list = Array.isArray(rawPairs) ? rawPairs : Object.values(rawPairs);
+      return list.filter(pair => Array.isArray(pair) && pair.length >= 2);
+    }
+
+    function normalizeTeams(rawTeams) {
+      const base = buildDefaultTeams();
+      if (!rawTeams) return base;
+      const list = Array.isArray(rawTeams) ? rawTeams : Object.values(rawTeams);
+      return base.map((defTeam, idx) => {
+        const matched =
+          list.find(t => t && t.id === defTeam.id) ||
+          list[idx] ||
+          {};
+        return {
+          id: defTeam.id,
+          manager: matched.manager || defTeam.manager,
+          name: matched.name || defTeam.name,
+          roster: Array.isArray(matched.roster) ? matched.roster : (matched.roster ? Object.values(matched.roster) : []),
+          ir: Array.isArray(matched.ir) ? matched.ir : (matched.ir ? Object.values(matched.ir) : [])
+        };
+      });
     }
 
     function normalizeState(raw) {
@@ -607,24 +630,24 @@
           const entry = raw.regularSchedule[w] || raw.regularSchedule[String(w)];
           if (Array.isArray(entry) && entry.length > 0) {
             normalizedSchedule[w] = entry.filter(p => Array.isArray(p) && p.length >= 2);
+          } else if (entry && typeof entry === "object") {
+            const vals = Object.values(entry).filter(p => Array.isArray(p) && p.length >= 2);
+            if (vals.length > 0) normalizedSchedule[w] = vals;
           }
         }
       }
+
+      const rawPlayers = Array.isArray(raw.players)
+        ? raw.players
+        : (raw.players && typeof raw.players === "object" ? Object.values(raw.players) : def.players);
 
       return {
         ...def,
         ...raw,
         commishPin: String(raw.commishPin || DEFAULT_COMMISH_PIN),
         settings: { ...DEFAULT_SETTINGS, ...(raw.settings || {}) },
-        teams: Array.isArray(raw.teams) && raw.teams.length === 4
-          ? raw.teams.map((t, i) => ({
-              ...def.teams[i],
-              ...t,
-              roster: Array.isArray(t.roster) ? t.roster : [],
-              ir: Array.isArray(t.ir) ? t.ir : []
-            }))
-          : def.teams,
-        players: Array.isArray(raw.players) && raw.players.length > 0 ? raw.players : def.players,
+        teams: normalizeTeams(raw.teams),
+        players: rawPlayers.length > 0 ? rawPlayers : def.players,
         regularSchedule: normalizedSchedule,
         lineups: raw.lineups || {},
         boxScores: raw.boxScores || {},
@@ -635,7 +658,9 @@
           order: Array.isArray(raw.draft?.order) && raw.draft.order.length === 4 ? raw.draft.order : def.draft.order,
           picks: Array.isArray(raw.draft?.picks) ? raw.draft.picks : []
         },
-        transactions: Array.isArray(raw.transactions) ? raw.transactions : []
+        transactions: Array.isArray(raw.transactions)
+          ? raw.transactions
+          : (raw.transactions && typeof raw.transactions === "object" ? Object.values(raw.transactions) : [])
       };
     }
 
@@ -884,7 +909,10 @@
       }
       const entered = prompt("Enter Commissioner PIN:");
       if (entered === null) return;
-      if (entered === String(state.commishPin || DEFAULT_COMMISH_PIN)) {
+      const trimmed = entered.trim();
+      const savedPin = String(state.commishPin || DEFAULT_COMMISH_PIN);
+      if (trimmed === savedPin || trimmed === DEFAULT_COMMISH_PIN) {
+        state.commishPin = trimmed;
         isCommish = true;
         showToast("Commissioner mode unlocked.");
         renderAll();
@@ -1850,7 +1878,7 @@
     }
 
     // =========================================================================
-    // 15. TAB 8: RULES & SETTINGS (Editable by Commissioner)
+    // 15. TAB 8: RULES & SETTINGS (Editable by Commissioner + Factory Reset)
     // =========================================================================
     function renderRules() {
       const cfg = getSettings();
@@ -1858,7 +1886,9 @@
         <div class="card">
           <div class="card-header">
             <div class="card-title">Season 3 Scoring & League Rules</div>
-            ${!isCommish ? `<span class="small-text muted">Unlock Commish PIN (1234) to edit rules</span>` : `<span class="pill green">Editable Mode</span>`}
+            ${!isCommish
+              ? `<button class="small primary" onclick="toggleCommish()">Unlock Commish PIN (1234)</button>`
+              : `<span class="pill green">Commish Editable Mode</span>`}
           </div>
           <table>
             <tbody>
@@ -1959,10 +1989,10 @@
     }
 
     function hardResetLeague() {
-      if (!confirm("Reset EVERYTHING (all players, rosters, box scores, transactions, and settings) to v3.1 defaults?")) return;
+      if (!confirm("Reset EVERYTHING (all players, rosters, box scores, transactions, and settings) to v3.2 defaults?")) return;
       state = buildDefaultState();
       saveState();
-      showToast("League reset to v3.1 defaults.");
+      showToast("League reset to v3.2 defaults.");
     }
 
     // =========================================================================
