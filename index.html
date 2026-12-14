@@ -255,7 +255,7 @@
       margin-bottom: 10px;
     }
     .form-row > * {
-      flex: 1 1 140px;
+      flex: 1 1 120px;
     }
     .toast {
       position: fixed;
@@ -303,7 +303,7 @@
 <body>
   <header>
     <h1>Dean Family Unrivaled 3v3</h1>
-    <div class="subtitle">Season 3 • Starts Jan 8, 2027 • 6-Wk Regular + 2-Wk Playoffs • 9 Active + 1 IR</div>
+    <div class="subtitle" id="headerSubtitle">Season 3 • Starts Jan 8, 2027 • 6-Wk Regular + 2-Wk Playoffs • 9 Active + 1 IR</div>
     <div class="status-row">
       <span id="syncBadge" class="sync-badge"><span class="dot"></span><span id="syncText">Connecting...</span></span>
       <span id="commishBadge" class="pill" style="display:none;">Commish Unlocked</span>
@@ -326,7 +326,7 @@
 
   <script>
     // =========================================================================
-    // 1. FIREBASE CONFIG (Replace with your live Firebase project config if needed)
+    // 1. FIREBASE CONFIG (Paste your Firebase Web API key on line 332)
     // =========================================================================
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyCvDNQW0pdB-D0sZf9dYSNbIeCcnM0roOI",
@@ -339,10 +339,7 @@
     };
 
     const DB_PATH = "leagues/dean-unrivaled-s3";
-    const DEFAULT_COMMISH_PIN = "1968";
-    const ACTIVE_ROSTER_LIMIT = 9;
-    const IR_ROSTER_LIMIT = 1;
-    const WEEKLY_ADD_LIMIT = 3;
+    const DEFAULT_COMMISH_PIN = "1234";
     const DRAFT_ROUNDS = 9;
 
     const UNRIVALED_CLUBS = [
@@ -351,88 +348,85 @@
     ];
 
     // =========================================================================
-    // 2. OFFICIAL SEASON 3 SCHEDULE (26 Game Dates, Equal Club Games per Period)
-    //    - Weeks 1-6: Regular Season (4 games per club per period; Feb 23 in W6)
-    //    - Week 7: Semifinals (4 games per club; Mar 1 in W7)
-    //    - Week 8: Championship & 3rd-Place (Mar 5 305 Day 4-game finale)
+    // 2. EXACT SEASON 3 SCHEDULE (8 Periods: 6 Regular + Semifinals + Finals)
     // =========================================================================
     const SEASON_WEEKS = [
       {
         week: 1,
-        label: "Week 1 (Jan 8–19) — Regular Season",
+        label: "Week 1 (1/8 & 1/11) — Regular Season",
         type: "regular",
         days: [
           { id: "2027-01-08", label: "Fri, Jan 8 (Boston / LA Tour)", tipET: "2027-01-08T19:00:00-05:00" },
-          { id: "2027-01-11", label: "Mon, Jan 11 (Detroit / SF Tour)", tipET: "2027-01-11T19:00:00-05:00" },
-          { id: "2027-01-19", label: "Tue, Jan 19 (Miami Opener)", tipET: "2027-01-19T19:30:00-05:00" }
+          { id: "2027-01-11", label: "Mon, Jan 11 (Detroit / SF Tour)", tipET: "2027-01-11T19:00:00-05:00" }
         ]
       },
       {
         week: 2,
-        label: "Week 2 (Jan 20–24) — Regular Season",
+        label: "Week 2 (1/19 & 1/20) — Regular Season",
         type: "regular",
         days: [
-          { id: "2027-01-20", label: "Wed, Jan 20 (Mist Club Night)", tipET: "2027-01-20T19:30:00-05:00" },
-          { id: "2027-01-22", label: "Fri, Jan 22 (Brooklyn Tour)", tipET: "2027-01-22T19:30:00-05:00" },
-          { id: "2027-01-23", label: "Sat, Jan 23 (Miami)", tipET: "2027-01-23T20:00:00-05:00" },
-          { id: "2027-01-24", label: "Sun, Jan 24 (Minneapolis Tour)", tipET: "2027-01-24T14:00:00-05:00" }
+          { id: "2027-01-19", label: "Tue, Jan 19 (Miami Opener)", tipET: "2027-01-19T19:30:00-05:00" },
+          { id: "2027-01-20", label: "Wed, Jan 20 (Mist Club Night)", tipET: "2027-01-20T19:30:00-05:00" }
         ]
       },
       {
         week: 3,
-        label: "Week 3 (Jan 26–31) — Regular Season",
+        label: "Week 3 (1/22, 1/23, 1/24, 1/26) — Regular Season",
         type: "regular",
         days: [
-          { id: "2027-01-26", label: "Tue, Jan 26 (Miami)", tipET: "2027-01-26T19:30:00-05:00" },
-          { id: "2027-01-29", label: "Fri, Jan 29 (Miami)", tipET: "2027-01-29T19:30:00-05:00" },
-          { id: "2027-01-30", label: "Sat, Jan 30 (Hive Club Night)", tipET: "2027-01-30T20:00:00-05:00" },
-          { id: "2027-01-31", label: "Sun, Jan 31 (Rose Club Night)", tipET: "2027-01-31T20:00:00-05:00" }
+          { id: "2027-01-22", label: "Fri, Jan 22 (Brooklyn Tour)", tipET: "2027-01-22T19:30:00-05:00" },
+          { id: "2027-01-23", label: "Sat, Jan 23 (Miami)", tipET: "2027-01-23T20:00:00-05:00" },
+          { id: "2027-01-24", label: "Sun, Jan 24 (Minneapolis Tour)", tipET: "2027-01-24T14:00:00-05:00" },
+          { id: "2027-01-26", label: "Tue, Jan 26 (Miami)", tipET: "2027-01-26T19:30:00-05:00" }
         ]
       },
       {
         week: 4,
-        label: "Week 4 (Feb 1–7) — Regular Season",
+        label: "Week 4 (1/29, 1/30, 1/31, 2/1) — Regular Season",
         type: "regular",
         days: [
-          { id: "2027-02-01", label: "Mon, Feb 1 (Phantom Club Night)", tipET: "2027-02-01T19:30:00-05:00" },
-          { id: "2027-02-05", label: "Fri, Feb 5 (Miami)", tipET: "2027-02-05T19:30:00-05:00" },
-          { id: "2027-02-06", label: "Sat, Feb 6 (Miami)", tipET: "2027-02-06T20:00:00-05:00" },
-          { id: "2027-02-07", label: "Sun, Feb 7 (Vinyl Club Night)", tipET: "2027-02-07T20:00:00-05:00" }
+          { id: "2027-01-29", label: "Fri, Jan 29 (Miami)", tipET: "2027-01-29T19:30:00-05:00" },
+          { id: "2027-01-30", label: "Sat, Jan 30 (Hive Club Night)", tipET: "2027-01-30T20:00:00-05:00" },
+          { id: "2027-01-31", label: "Sun, Jan 31 (Rose Club Night)", tipET: "2027-01-31T20:00:00-05:00" },
+          { id: "2027-02-01", label: "Mon, Feb 1 (Phantom Club Night)", tipET: "2027-02-01T19:30:00-05:00" }
         ]
       },
       {
         week: 5,
-        label: "Week 5 (Feb 8–15) — Regular Season",
+        label: "Week 5 (2/5, 2/6, 2/7, 2/8) — Regular Season",
         type: "regular",
         days: [
-          { id: "2027-02-08", label: "Mon, Feb 8 (Breeze Club Night)", tipET: "2027-02-08T19:30:00-05:00" },
-          { id: "2027-02-12", label: "Fri, Feb 12 (Houston Tour)", tipET: "2027-02-12T19:30:00-05:00" },
-          { id: "2027-02-13", label: "Sat, Feb 13 (Miami)", tipET: "2027-02-13T20:00:00-05:00" },
-          { id: "2027-02-15", label: "Mon, Feb 15 (Philly Tour)", tipET: "2027-02-15T19:30:00-05:00" }
+          { id: "2027-02-05", label: "Fri, Feb 5 (Miami)", tipET: "2027-02-05T19:30:00-05:00" },
+          { id: "2027-02-06", label: "Sat, Feb 6 (Miami)", tipET: "2027-02-06T20:00:00-05:00" },
+          { id: "2027-02-07", label: "Sun, Feb 7 (Vinyl Club Night)", tipET: "2027-02-07T20:00:00-05:00" },
+          { id: "2027-02-08", label: "Mon, Feb 8 (Breeze Club Night)", tipET: "2027-02-08T19:30:00-05:00" }
         ]
       },
       {
         week: 6,
-        label: "Week 6 (Feb 23–27) — Regular Season Finale",
+        label: "Week 6 (2/12, 2/13, 2/15, 2/23) — Regular Season Finale",
         type: "regular",
         days: [
-          { id: "2027-02-23", label: "Tue, Feb 23 (Fan Appreciation)", tipET: "2027-02-23T20:00:00-05:00" },
-          { id: "2027-02-26", label: "Fri, Feb 26 (Allyship Weekend)", tipET: "2027-02-26T19:30:00-05:00" },
-          { id: "2027-02-27", label: "Sat, Feb 27 (Allyship Weekend)", tipET: "2027-02-27T17:00:00-05:00" }
+          { id: "2027-02-12", label: "Fri, Feb 12 (Houston Tour)", tipET: "2027-02-12T19:30:00-05:00" },
+          { id: "2027-02-13", label: "Sat, Feb 13 (Miami)", tipET: "2027-02-13T20:00:00-05:00" },
+          { id: "2027-02-15", label: "Mon, Feb 15 (Philly Tour)", tipET: "2027-02-15T19:30:00-05:00" },
+          { id: "2027-02-23", label: "Tue, Feb 23 (Fan Appreciation)", tipET: "2027-02-23T20:00:00-05:00" }
         ]
       },
       {
         week: 7,
-        label: "Week 7 (Feb 28–Mar 1) — Semifinals",
+        label: "Week 7 (2/26, 2/27, 2/28, 3/1) — Semifinals",
         type: "semifinals",
         days: [
+          { id: "2027-02-26", label: "Fri, Feb 26 (Allyship Weekend)", tipET: "2027-02-26T19:30:00-05:00" },
+          { id: "2027-02-27", label: "Sat, Feb 27 (Allyship Weekend)", tipET: "2027-02-27T17:00:00-05:00" },
           { id: "2027-02-28", label: "Sun, Feb 28 (Laces Club Night)", tipET: "2027-02-28T20:00:00-05:00" },
           { id: "2027-03-01", label: "Mon, Mar 1 (Lunar Owls Night)", tipET: "2027-03-01T19:30:00-05:00" }
         ]
       },
       {
         week: 8,
-        label: "Week 8 (Mar 5) — Championship & 3rd Place",
+        label: "Week 8 (3/5) — Championship & 3rd Place",
         type: "finals",
         days: [
           { id: "2027-03-05", label: "Fri, Mar 5 (305 Day 4-Game Finale)", tipET: "2027-03-05T13:00:00-05:00" }
@@ -519,12 +513,35 @@
       { id: "p_johnson_r", name: "Raven Johnson", pos: "G", club: "Player Pool", rank: 54 }
     ];
 
+    const DEFAULT_REGULAR_SCHEDULE = {
+      1: [["t0", "t1"], ["t2", "t3"]],
+      2: [["t0", "t2"], ["t1", "t3"]],
+      3: [["t0", "t3"], ["t1", "t2"]],
+      4: [["t1", "t0"], ["t3", "t2"]],
+      5: [["t2", "t0"], ["t3", "t1"]],
+      6: [["t3", "t0"], ["t2", "t1"]]
+    };
+
+    const DEFAULT_SETTINGS = {
+      ptsWeight: 1.0,
+      rebWeight: 1.2,
+      astWeight: 1.5,
+      stlWeight: 3.0,
+      blkWeight: 3.0,
+      toWeight: -1.0,
+      activeRosterLimit: 9,
+      irRosterLimit: 1,
+      weeklyAddLimit: 3,
+      autoLockAtTip: true
+    };
+
     // =========================================================================
     // 4. DEFAULT LEAGUE STATE
     // =========================================================================
     function buildDefaultState() {
       return {
         commishPin: DEFAULT_COMMISH_PIN,
+        settings: { ...DEFAULT_SETTINGS },
         teams: [
           { id: "t0", manager: "David", name: "David's 3v3", roster: [], ir: [] },
           { id: "t1", manager: "Grace", name: "Grace's 3v3", roster: [], ir: [] },
@@ -532,29 +549,21 @@
           { id: "t3", manager: "Joey", name: "Joey's 3v3", roster: [], ir: [] }
         ],
         players: DEFAULT_PLAYERS,
-        // 6-Week Regular Season Double Round-Robin
-        regularSchedule: {
-          1: [["t0", "t1"], ["t2", "t3"]],
-          2: [["t0", "t2"], ["t1", "t3"]],
-          3: [["t0", "t3"], ["t1", "t2"]],
-          4: [["t1", "t0"], ["t3", "t2"]],
-          5: [["t2", "t0"], ["t3", "t1"]],
-          6: [["t3", "t0"], ["t2", "t1"]]
-        },
-        lineups: {},     // { [dayId]: { [teamId]: { G: pid, WF: pid, FLEX: pid } } }
-        boxScores: {},   // { [dayId]: { [playerId]: { pts, reb, ast, stl, blk, to } } }
-        weeklyAdds: {},  // { [weekNum]: { [teamId]: count } }
+        regularSchedule: { ...DEFAULT_REGULAR_SCHEDULE },
+        lineups: {},
+        boxScores: {},
+        weeklyAdds: {},
         draft: {
           order: ["t3", "t2", "t1", "t0"], // Joey, Erin, Grace, David
-          picks: [], // [{ pickNum, round, teamId, playerId, timestamp }]
+          picks: [],
           completed: false
         },
-        transactions: [] // [{ id, type, teamId, summary, timestamp }]
+        transactions: []
       };
     }
 
     // =========================================================================
-    // 5. APP STATE & FIREBASE SYNC
+    // 5. APP STATE & FIREBASE SYNC (Handles Firebase Array/Object Coercion)
     // =========================================================================
     let state = buildDefaultState();
     let activeTab = "scoreboard";
@@ -581,12 +590,32 @@
       label.textContent = text;
     }
 
+    function getSchedulePairsForWeek(weekNum) {
+      const sched = state.regularSchedule || DEFAULT_REGULAR_SCHEDULE;
+      const rawPairs = sched[weekNum] || sched[String(weekNum)] || DEFAULT_REGULAR_SCHEDULE[weekNum] || [];
+      if (!Array.isArray(rawPairs)) return Object.values(rawPairs);
+      return rawPairs.filter(pair => Array.isArray(pair) && pair.length >= 2);
+    }
+
     function normalizeState(raw) {
       const def = buildDefaultState();
       if (!raw || typeof raw !== "object") return def;
-      const merged = {
+
+      const normalizedSchedule = { ...DEFAULT_REGULAR_SCHEDULE };
+      if (raw.regularSchedule) {
+        for (let w = 1; w <= 6; w++) {
+          const entry = raw.regularSchedule[w] || raw.regularSchedule[String(w)];
+          if (Array.isArray(entry) && entry.length > 0) {
+            normalizedSchedule[w] = entry.filter(p => Array.isArray(p) && p.length >= 2);
+          }
+        }
+      }
+
+      return {
         ...def,
         ...raw,
+        commishPin: String(raw.commishPin || DEFAULT_COMMISH_PIN),
+        settings: { ...DEFAULT_SETTINGS, ...(raw.settings || {}) },
         teams: Array.isArray(raw.teams) && raw.teams.length === 4
           ? raw.teams.map((t, i) => ({
               ...def.teams[i],
@@ -596,6 +625,7 @@
             }))
           : def.teams,
         players: Array.isArray(raw.players) && raw.players.length > 0 ? raw.players : def.players,
+        regularSchedule: normalizedSchedule,
         lineups: raw.lineups || {},
         boxScores: raw.boxScores || {},
         weeklyAdds: raw.weeklyAdds || {},
@@ -607,7 +637,6 @@
         },
         transactions: Array.isArray(raw.transactions) ? raw.transactions : []
       };
-      return merged;
     }
 
     function initFirebase() {
@@ -633,12 +662,12 @@
             localStorage.setItem("dean_unrivaled_v3", JSON.stringify(state));
             renderAll();
           } else {
-            // Seed initial v3 state if path is empty
-            saveState("Initialized Season 3 v3 database");
+            saveState();
           }
         }, err => {
           console.error("Firebase read error:", err);
           setSyncStatus(false, "Sync Error (Check Rules/Key)");
+          renderAll();
         });
       } catch (e) {
         console.error("Firebase init failed:", e);
@@ -692,6 +721,10 @@
     // =========================================================================
     // 6. HELPERS & SCORING ENGINE
     // =========================================================================
+    function getSettings() {
+      return { ...DEFAULT_SETTINGS, ...(state.settings || {}) };
+    }
+
     function getTeam(teamId) {
       return state.teams.find(t => t.id === teamId) || state.teams[0];
     }
@@ -711,12 +744,13 @@
 
     function calcFantasyPoints(stat) {
       if (!stat) return 0;
-      const pts = Number(stat.pts || 0) * 1.0;
-      const reb = Number(stat.reb || 0) * 1.2;
-      const ast = Number(stat.ast || 0) * 1.5;
-      const stl = Number(stat.stl || 0) * 3.0;
-      const blk = Number(stat.blk || 0) * 3.0;
-      const to  = Number(stat.to  || 0) * -1.0;
+      const cfg = getSettings();
+      const pts = Number(stat.pts || 0) * Number(cfg.ptsWeight);
+      const reb = Number(stat.reb || 0) * Number(cfg.rebWeight);
+      const ast = Number(stat.ast || 0) * Number(cfg.astWeight);
+      const stl = Number(stat.stl || 0) * Number(cfg.stlWeight);
+      const blk = Number(stat.blk || 0) * Number(cfg.blkWeight);
+      const to  = Number(stat.to  || 0) * Number(cfg.toWeight);
       return Math.round((pts + reb + ast + stl + blk + to) * 10) / 10;
     }
 
@@ -731,6 +765,8 @@
     }
 
     function isDayLocked(dayObj) {
+      const cfg = getSettings();
+      if (!cfg.autoLockAtTip) return false;
       if (isCommish) return false;
       const tipTime = new Date(dayObj.tipET).getTime();
       return Date.now() >= tipTime;
@@ -771,8 +807,9 @@
         records[t.id] = { team: t, w: 0, l: 0, ties: 0, pf: 0, pa: 0 };
       });
       for (let w = 1; w <= 6; w++) {
-        const pairs = state.regularSchedule[w] || [];
+        const pairs = getSchedulePairsForWeek(w);
         pairs.forEach(([aId, bId]) => {
+          if (!records[aId] || !records[bId]) return;
           const aPts = getTeamWeekPoints(aId, w);
           const bPts = getTeamWeekPoints(bId, w);
           records[aId].pf = Math.round((records[aId].pf + aPts) * 10) / 10;
@@ -794,7 +831,7 @@
 
     function getMatchupsForWeek(weekNum) {
       if (weekNum <= 6) {
-        return (state.regularSchedule[weekNum] || []).map(([a, b], idx) => ({
+        return getSchedulePairsForWeek(weekNum).map(([a, b], idx) => ({
           label: `Regular Season Matchup ${idx + 1}`,
           teamA: a,
           teamB: b
@@ -807,7 +844,6 @@
           { label: "Semifinal 2 (#2 Seed vs #3 Seed)", teamA: seeds[1].team.id, teamB: seeds[2].team.id }
         ];
       }
-      // Week 8 Championship & 3rd Place
       const sf1A = seeds[0].team.id, sf1B = seeds[3].team.id;
       const sf2A = seeds[1].team.id, sf2B = seeds[2].team.id;
       const sf1Winner = getTeamWeekPoints(sf1A, 7) >= getTeamWeekPoints(sf1B, 7) ? sf1A : sf1B;
@@ -831,7 +867,9 @@
     }
 
     function getWeeklyAddsUsed(teamId, weekNum) {
-      return Number(state.weeklyAdds?.[weekNum]?.[teamId] || 0);
+      const wa = state.weeklyAdds || {};
+      const wkObj = wa[weekNum] || wa[String(weekNum)] || {};
+      return Number(wkObj[teamId] || 0);
     }
 
     // =========================================================================
@@ -856,6 +894,12 @@
     }
 
     function renderHeaderControls() {
+      const cfg = getSettings();
+      const subEl = document.getElementById("headerSubtitle");
+      if (subEl) {
+        subEl.textContent = `Season 3 • Starts Jan 8, 2027 • 6-Wk Regular + 2-Wk Playoffs • ${cfg.activeRosterLimit} Active + ${cfg.irRosterLimit} IR`;
+      }
+
       const sel = document.getElementById("viewingTeamSelect");
       sel.innerHTML = state.teams.map(t =>
         `<option value="${t.id}" ${t.id === viewingTeamId ? "selected" : ""}>${escapeHtml(t.name)} (${escapeHtml(t.manager)})</option>`
@@ -903,7 +947,6 @@
     // 8. TAB 1: SCOREBOARD & STANDINGS
     // =========================================================================
     function renderScoreboard() {
-      const wkObj = SEASON_WEEKS.find(w => w.week === selectedWeek) || SEASON_WEEKS[0];
       const matchups = getMatchupsForWeek(selectedWeek);
       const standings = computeStandings();
 
@@ -972,7 +1015,7 @@
     }
 
     // =========================================================================
-    // 9. TAB 2: DAILY LINEUPS (Position Enforcement, No Duplicates, Tip-Off Lock)
+    // 9. TAB 2: DAILY LINEUPS
     // =========================================================================
     function renderLineups() {
       const team = getTeam(viewingTeamId);
@@ -1016,7 +1059,6 @@
             const eligible = activePlayers.filter(p => {
               if (slotKey === "G" && p.pos !== "G") return false;
               if (slotKey === "WF" && p.pos !== "W/F") return false;
-              // Prevent selecting a player already starting in another slot on the same day
               if (otherSelected.has(p.id)) return false;
               return true;
             });
@@ -1038,7 +1080,7 @@
                 </div>
                 <span class="pill green">${dayPts.toFixed(1)} pts</span>
               </div>
-              ${pastTip ? `
+              ${pastTip && getSettings().autoLockAtTip ? `
                 <div class="lock-banner">
                   <span>${locked ? "🔒 Locked (First game tipped off)" : "🔓 Commish Override Active (Past Tip-Off)"}</span>
                 </div>
@@ -1105,9 +1147,10 @@
     }
 
     // =========================================================================
-    // 10. TAB 3: ROSTERS & WAIVERS (9 Active + 1 IR, 3 Adds/Wk, Team Rename, Club Dropdown)
+    // 10. TAB 3: ROSTERS & WAIVERS
     // =========================================================================
     function renderRosters() {
+      const cfg = getSettings();
       const team = getTeam(rosterViewTeamId);
       const curWk = getCurrentWeekNumber();
       const addsUsed = getWeeklyAddsUsed(team.id, curWk);
@@ -1132,9 +1175,9 @@
               <button class="small" onclick="renameTeam('${team.id}')">Edit Team Name</button>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <span class="pill blue">${activePlayers.length} / ${ACTIVE_ROSTER_LIMIT} Active</span>
-              <span class="pill red">${irPlayers.length} / ${IR_ROSTER_LIMIT} IR</span>
-              <span class="pill orange">W${curWk} Adds: ${addsUsed}/${WEEKLY_ADD_LIMIT}</span>
+              <span class="pill blue">${activePlayers.length} / ${cfg.activeRosterLimit} Active</span>
+              <span class="pill red">${irPlayers.length} / ${cfg.irRosterLimit} IR</span>
+              <span class="pill orange">W${curWk} Adds: ${addsUsed}/${cfg.weeklyAddLimit}</span>
             </div>
           </div>
 
@@ -1160,7 +1203,7 @@
                   <td>${getPlayerSeasonPoints(p.id).toFixed(1)}</td>
                   <td>
                     <div style="display:flex; gap:4px; flex-wrap:wrap;">
-                      <button class="small" onclick="moveToIR('${team.id}', '${p.id}')" ${irPlayers.length >= IR_ROSTER_LIMIT ? "disabled" : ""}>To IR</button>
+                      <button class="small" onclick="moveToIR('${team.id}', '${p.id}')" ${irPlayers.length >= cfg.irRosterLimit ? "disabled" : ""}>To IR</button>
                       <button class="small danger" onclick="dropPlayer('${team.id}', '${p.id}', false)">Drop</button>
                     </div>
                   </td>
@@ -1174,7 +1217,7 @@
                   <td>${getPlayerSeasonPoints(p.id).toFixed(1)}</td>
                   <td>
                     <div style="display:flex; gap:4px; flex-wrap:wrap;">
-                      <button class="small" onclick="activateFromIR('${team.id}', '${p.id}')" ${activePlayers.length >= ACTIVE_ROSTER_LIMIT ? "disabled" : ""}>Activate</button>
+                      <button class="small" onclick="activateFromIR('${team.id}', '${p.id}')" ${activePlayers.length >= cfg.activeRosterLimit ? "disabled" : ""}>Activate</button>
                       <button class="small danger" onclick="dropPlayer('${team.id}', '${p.id}', true)">Drop</button>
                     </div>
                   </td>
@@ -1187,7 +1230,7 @@
         <div class="card">
           <div class="card-header">
             <div class="card-title">Free Agents (${freeAgents.length} Available)</div>
-            <span class="small-text muted">Max ${WEEKLY_ADD_LIMIT} adds/week</span>
+            <span class="small-text muted">Max ${cfg.weeklyAddLimit} adds/week</span>
           </div>
           <table>
             <thead>
@@ -1246,19 +1289,20 @@
     }
 
     function addFreeAgent(teamId, playerId) {
+      const cfg = getSettings();
       const team = getTeam(teamId);
       const player = getPlayer(playerId);
       if (!team || !player) return;
 
-      if ((team.roster || []).length >= ACTIVE_ROSTER_LIMIT) {
-        showToast(`Active roster is full (${ACTIVE_ROSTER_LIMIT}/${ACTIVE_ROSTER_LIMIT}). Drop a player or move one to IR first.`);
+      if ((team.roster || []).length >= cfg.activeRosterLimit) {
+        showToast(`Active roster is full (${cfg.activeRosterLimit}/${cfg.activeRosterLimit}). Drop a player or move one to IR first.`);
         return;
       }
 
       const curWk = getCurrentWeekNumber();
       const used = getWeeklyAddsUsed(teamId, curWk);
-      if (!isCommish && used >= WEEKLY_ADD_LIMIT) {
-        showToast(`${team.name} has reached the ${WEEKLY_ADD_LIMIT}-add limit for Week ${curWk}.`);
+      if (!isCommish && used >= cfg.weeklyAddLimit) {
+        showToast(`${team.name} has reached the ${cfg.weeklyAddLimit}-add limit for Week ${curWk}.`);
         return;
       }
 
@@ -1285,7 +1329,6 @@
         team.ir = (team.ir || []).filter(id => id !== playerId);
       } else {
         team.roster = (team.roster || []).filter(id => id !== playerId);
-        // Remove from any future/unlocked lineups
         ALL_GAME_DAYS.forEach(d => {
           if (!isPastTipOff(d) && state.lineups?.[d.id]?.[teamId]) {
             ["G", "WF", "FLEX"].forEach(s => {
@@ -1303,11 +1346,12 @@
     }
 
     function moveToIR(teamId, playerId) {
+      const cfg = getSettings();
       const team = getTeam(teamId);
       const player = getPlayer(playerId);
       if (!team || !player) return;
-      if ((team.ir || []).length >= IR_ROSTER_LIMIT) {
-        showToast(`IR slot is already occupied (${IR_ROSTER_LIMIT}/${IR_ROSTER_LIMIT}).`);
+      if ((team.ir || []).length >= cfg.irRosterLimit) {
+        showToast(`IR slot is already occupied (${cfg.irRosterLimit}/${cfg.irRosterLimit}).`);
         return;
       }
       team.roster = (team.roster || []).filter(id => id !== playerId);
@@ -1329,11 +1373,12 @@
     }
 
     function activateFromIR(teamId, playerId) {
+      const cfg = getSettings();
       const team = getTeam(teamId);
       const player = getPlayer(playerId);
       if (!team || !player) return;
-      if ((team.roster || []).length >= ACTIVE_ROSTER_LIMIT) {
-        showToast(`Active roster is full (${ACTIVE_ROSTER_LIMIT}/${ACTIVE_ROSTER_LIMIT}). Drop an active player first.`);
+      if ((team.roster || []).length >= cfg.activeRosterLimit) {
+        showToast(`Active roster is full (${cfg.activeRosterLimit}/${cfg.activeRosterLimit}). Drop an active player first.`);
         return;
       }
       team.ir = (team.ir || []).filter(id => id !== playerId);
@@ -1369,10 +1414,10 @@
     }
 
     // =========================================================================
-    // 11. TAB 4: 9-ROUND SNAKE DRAFT (36 Picks, 18 Free Agents, Positional Balance)
+    // 11. TAB 4: 9-ROUND SNAKE DRAFT
     // =========================================================================
     function getDraftSlotInfo(pickIndex) {
-      const order = state.draft.order; // 4 teams
+      const order = state.draft.order;
       const round = Math.floor(pickIndex / 4) + 1;
       const posInRound = pickIndex % 4;
       const teamId = round % 2 === 1 ? order[posInRound] : order[3 - posInRound];
@@ -1380,7 +1425,7 @@
     }
 
     function renderDraft() {
-      const totalPicks = DRAFT_ROUNDS * 4; // 36 picks
+      const totalPicks = DRAFT_ROUNDS * 4;
       const picksMade = state.draft.picks.length;
       const isComplete = picksMade >= totalPicks;
       const onClock = !isComplete ? getDraftSlotInfo(picksMade) : null;
@@ -1519,7 +1564,6 @@
 
       if (available.length === 0) return;
 
-      // Positional balance guardrail: max 5 of a single position (G or W/F) on a 9-player roster
       const currentRoster = (team.roster || []).map(getPlayer).filter(Boolean);
       const gCount = currentRoster.filter(p => p.pos === "G").length;
       const wfCount = currentRoster.filter(p => p.pos === "W/F").length;
@@ -1636,7 +1680,6 @@
       tA.roster.push(pBId);
       tB.roster.push(pAId);
 
-      // Clear traded players from unlocked future lineups
       ALL_GAME_DAYS.forEach(d => {
         if (!isPastTipOff(d) && state.lineups?.[d.id]) {
           [tA.id, tB.id].forEach(tid => {
@@ -1656,7 +1699,7 @@
     }
 
     // =========================================================================
-    // 13. TAB 6: BOX SCORES (Aligned to All 26 Official Season 3 Game Dates)
+    // 13. TAB 6: BOX SCORES (Bulk Import on Top, Individual Input Below)
     // =========================================================================
     function renderBoxScores() {
       const dayStats = state.boxScores?.[selectedBoxDay] || {};
@@ -1677,24 +1720,29 @@
             </select>
           </div>
 
-          <div class="form-row">
-            <select id="boxPlayerSel">
-              ${sortedPlayers.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${escapeHtml(p.club)})</option>`).join("")}
-            </select>
-            <input type="number" id="statPts" placeholder="PTS" min="0" />
-            <input type="number" id="statReb" placeholder="REB" min="0" />
-            <input type="number" id="statAst" placeholder="AST" min="0" />
-            <input type="number" id="statStl" placeholder="STL" min="0" />
-            <input type="number" id="statBlk" placeholder="BLK" min="0" />
-            <input type="number" id="statTo" placeholder="TO" min="0" />
-            <button class="primary" onclick="saveSingleBoxScore()">Save Player Line</button>
-          </div>
-
-          <div style="margin-top:12px;">
+          <div style="margin-bottom:14px;">
             <label class="slot-label">Bulk Box Score Paste (Format per line: Player Name, PTS, REB, AST, STL, BLK, TO)</label>
-            <textarea id="bulkBoxText" rows="4" style="width:100%;" placeholder="Napheesa Collier, 24, 11, 4, 2, 2, 1&#10;Paige Bueckers, 21, 5, 7, 3, 0, 2"></textarea>
+            <textarea id="bulkBoxText" rows="5" style="width:100%;" placeholder="Napheesa Collier, 24, 11, 4, 2, 2, 1&#10;Paige Bueckers, 21, 5, 7, 3, 0, 2"></textarea>
             <div style="margin-top:8px;">
               <button class="primary" onclick="importBulkBoxScores()">Import Bulk Stats</button>
+            </div>
+          </div>
+
+          <hr style="border:0; border-top:1px solid var(--border); margin:12px 0;" />
+
+          <div>
+            <label class="slot-label">Single-Player Box Score Entry</label>
+            <div class="form-row">
+              <select id="boxPlayerSel">
+                ${sortedPlayers.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${escapeHtml(p.club)})</option>`).join("")}
+              </select>
+              <input type="number" id="statPts" placeholder="PTS" min="0" />
+              <input type="number" id="statReb" placeholder="REB" min="0" />
+              <input type="number" id="statAst" placeholder="AST" min="0" />
+              <input type="number" id="statStl" placeholder="STL" min="0" />
+              <input type="number" id="statBlk" placeholder="BLK" min="0" />
+              <input type="number" id="statTo" placeholder="TO" min="0" />
+              <button class="primary" onclick="saveSingleBoxScore()">Save Player Line</button>
             </div>
           </div>
         </div>
@@ -1802,22 +1850,42 @@
     }
 
     // =========================================================================
-    // 15. TAB 8: RULES & SETTINGS
+    // 15. TAB 8: RULES & SETTINGS (Editable by Commissioner)
     // =========================================================================
     function renderRules() {
+      const cfg = getSettings();
       return `
         <div class="card">
           <div class="card-header">
             <div class="card-title">Season 3 Scoring & League Rules</div>
+            ${!isCommish ? `<span class="small-text muted">Unlock Commish PIN (1234) to edit rules</span>` : `<span class="pill green">Editable Mode</span>`}
           </div>
           <table>
             <tbody>
-              <tr><td><strong>Scoring Weights</strong></td><td>PTS: +1.0 • REB: +1.2 • AST: +1.5 • STL: +3.0 • BLK: +3.0 • TO: -1.0</td></tr>
-              <tr><td><strong>Daily Lineup Slots</strong></td><td>1 Guard (G), 1 Wing/Forward (W/F), 1 FLEX (G or W/F)</td></tr>
-              <tr><td><strong>Lineup Lock Rule</strong></td><td>Automatically locks each game day at first scheduled tip-off (ET); Commish PIN can override.</td></tr>
-              <tr><td><strong>Roster Size & Draft</strong></td><td>9 Active Roster Spots + 1 IR Spot • 9-Round Snake Draft (36 drafted, 18 free agents)</td></tr>
-              <tr><td><strong>Weekly Waiver Limit</strong></td><td>Maximum 3 roster adds per team per matchup week</td></tr>
-              <tr><td><strong>Season Format</strong></td><td>Weeks 1–6 Regular Season (Double Round-Robin, Feb 23 in W6) → Week 7 Semifinals (through Mar 1) → Week 8 Championship & 3rd-Place (Mar 5)</td></tr>
+              <tr>
+                <td><strong>Scoring Weights</strong></td>
+                <td>PTS: +${cfg.ptsWeight} • REB: +${cfg.rebWeight} • AST: +${cfg.astWeight} • STL: +${cfg.stlWeight} • BLK: +${cfg.blkWeight} • TO: ${cfg.toWeight}</td>
+              </tr>
+              <tr>
+                <td><strong>Daily Lineup Slots</strong></td>
+                <td>1 Guard (G), 1 Wing/Forward (W/F), 1 FLEX (G or W/F)</td>
+              </tr>
+              <tr>
+                <td><strong>Lineup Lock Rule</strong></td>
+                <td>${cfg.autoLockAtTip ? "Automatically locks each game day at first scheduled tip-off (ET); Commish PIN can override." : "Manual / Unlocked (No automatic tip-off lock)."}</td>
+              </tr>
+              <tr>
+                <td><strong>Roster Size & Draft</strong></td>
+                <td>${cfg.activeRosterLimit} Active Roster Spots + ${cfg.irRosterLimit} IR Spot • 9-Round Snake Draft</td>
+              </tr>
+              <tr>
+                <td><strong>Weekly Waiver Limit</strong></td>
+                <td>Maximum ${cfg.weeklyAddLimit} roster adds per team per matchup week</td>
+              </tr>
+              <tr>
+                <td><strong>Season Format</strong></td>
+                <td>W1 (1/8, 1/11) • W2 (1/19, 1/20) • W3 (1/22–1/26) • W4 (1/29–2/1) • W5 (2/5–2/8) • W6 (2/12–2/23) → W7 Semis (2/26–3/1) → W8 Finals (3/5)</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -1825,7 +1893,34 @@
         ${isCommish ? `
           <div class="card">
             <div class="card-header">
-              <div class="card-title">Commissioner Controls</div>
+              <div class="card-title">Edit Scoring & Roster Rules</div>
+            </div>
+            <div class="form-row">
+              <div><label class="slot-label">PTS</label><input type="number" step="0.1" id="cfgPts" value="${cfg.ptsWeight}" /></div>
+              <div><label class="slot-label">REB</label><input type="number" step="0.1" id="cfgReb" value="${cfg.rebWeight}" /></div>
+              <div><label class="slot-label">AST</label><input type="number" step="0.1" id="cfgAst" value="${cfg.astWeight}" /></div>
+              <div><label class="slot-label">STL</label><input type="number" step="0.1" id="cfgStl" value="${cfg.stlWeight}" /></div>
+              <div><label class="slot-label">BLK</label><input type="number" step="0.1" id="cfgBlk" value="${cfg.blkWeight}" /></div>
+              <div><label class="slot-label">TO</label><input type="number" step="0.1" id="cfgTo" value="${cfg.toWeight}" /></div>
+            </div>
+            <div class="form-row">
+              <div><label class="slot-label">Active Roster Spots</label><input type="number" min="3" max="15" id="cfgActiveLimit" value="${cfg.activeRosterLimit}" /></div>
+              <div><label class="slot-label">IR Spots</label><input type="number" min="0" max="5" id="cfgIrLimit" value="${cfg.irRosterLimit}" /></div>
+              <div><label class="slot-label">Weekly Add Limit</label><input type="number" min="1" max="20" id="cfgAddLimit" value="${cfg.weeklyAddLimit}" /></div>
+              <div>
+                <label class="slot-label">Auto-Lock at Tip-Off</label>
+                <select id="cfgAutoLock">
+                  <option value="true" ${cfg.autoLockAtTip ? "selected" : ""}>Enabled</option>
+                  <option value="false" ${!cfg.autoLockAtTip ? "selected" : ""}>Disabled</option>
+                </select>
+              </div>
+            </div>
+            <button class="primary" onclick="saveRuleSettings()">Save Rules</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Commissioner Admin</div>
             </div>
             <div class="form-row">
               <button onclick="changeCommishPin()">Change Commish PIN</button>
@@ -1834,6 +1929,25 @@
           </div>
         ` : ""}
       `;
+    }
+
+    function saveRuleSettings() {
+      if (!isCommish) return;
+      state.settings = {
+        ptsWeight: Number(document.getElementById("cfgPts").value),
+        rebWeight: Number(document.getElementById("cfgReb").value),
+        astWeight: Number(document.getElementById("cfgAst").value),
+        stlWeight: Number(document.getElementById("cfgStl").value),
+        blkWeight: Number(document.getElementById("cfgBlk").value),
+        toWeight:  Number(document.getElementById("cfgTo").value),
+        activeRosterLimit: Number(document.getElementById("cfgActiveLimit").value),
+        irRosterLimit: Number(document.getElementById("cfgIrLimit").value),
+        weeklyAddLimit: Number(document.getElementById("cfgAddLimit").value),
+        autoLockAtTip: document.getElementById("cfgAutoLock").value === "true"
+      };
+      logTransaction("RULES", null, "Commissioner updated league scoring/roster settings");
+      saveState();
+      showToast("Rules & settings saved.");
     }
 
     function changeCommishPin() {
@@ -1845,10 +1959,10 @@
     }
 
     function hardResetLeague() {
-      if (!confirm("Reset EVERYTHING (all players, rosters, box scores, transactions, and settings) to v3 defaults?")) return;
+      if (!confirm("Reset EVERYTHING (all players, rosters, box scores, transactions, and settings) to v3.1 defaults?")) return;
       state = buildDefaultState();
       saveState();
-      showToast("League reset to v3 defaults.");
+      showToast("League reset to v3.1 defaults.");
     }
 
     // =========================================================================
@@ -1857,14 +1971,19 @@
     function renderAll() {
       renderHeaderControls();
       const main = document.getElementById("appMain");
-      if (activeTab === "scoreboard") main.innerHTML = renderScoreboard();
-      else if (activeTab === "lineups") main.innerHTML = renderLineups();
-      else if (activeTab === "rosters") main.innerHTML = renderRosters();
-      else if (activeTab === "draft") main.innerHTML = renderDraft();
-      else if (activeTab === "trades") main.innerHTML = renderTrades();
-      else if (activeTab === "boxscores") main.innerHTML = renderBoxScores();
-      else if (activeTab === "transactions") main.innerHTML = renderTransactions();
-      else if (activeTab === "rules") main.innerHTML = renderRules();
+      try {
+        if (activeTab === "scoreboard") main.innerHTML = renderScoreboard();
+        else if (activeTab === "lineups") main.innerHTML = renderLineups();
+        else if (activeTab === "rosters") main.innerHTML = renderRosters();
+        else if (activeTab === "draft") main.innerHTML = renderDraft();
+        else if (activeTab === "trades") main.innerHTML = renderTrades();
+        else if (activeTab === "boxscores") main.innerHTML = renderBoxScores();
+        else if (activeTab === "transactions") main.innerHTML = renderTransactions();
+        else if (activeTab === "rules") main.innerHTML = renderRules();
+      } catch (err) {
+        console.error("Render error on tab " + activeTab + ":", err);
+        main.innerHTML = `<div class="card"><div class="card-title">Display Error</div><p class="muted">${escapeHtml(err.message)}</p></div>`;
+      }
     }
 
     initFirebase();
