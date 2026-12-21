@@ -2,1006 +2,484 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dean Family Unrivaled 3v3 — Season 3</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dean Family Unrivaled 3v3</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #131c31;
-      --card-2: #192540;
-      --border: #263659;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --border: #334155;
       --text: #f1f5f9;
       --muted: #94a3b8;
-      --accent: #f97316;
-      --accent-hover: #ea580c;
-      --green: #10b981;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --green: #22c55e;
+      --yellow: #eab308;
       --red: #ef4444;
-      --blue: #38bdf8;
       --purple: #a855f7;
-      --gold: #eab308;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
-      padding: 14px;
-      max-width: 960px;
-      margin: 0 auto;
-      overflow-x: hidden;
+      padding: 10px 10px 76px;
+      line-height: 1.35;
+      -webkit-tap-highlight-color: transparent;
     }
-    header {
-      margin-bottom: 12px;
+    .app-shell { max-width: 680px; margin: 0 auto; }
+
+    /* Compact Header */
+    .header-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
     }
-    .title-row {
+    .header-top {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      margin-bottom: 8px;
     }
-    h1 {
-      font-size: 1.35rem;
+    .league-title {
+      font-size: 1.05rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .sync-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      background: #064e3b;
-      color: #6ee7b7;
-      border: 1px solid #047857;
-      padding: 4px 10px;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
       border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 600;
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.4);
       flex-shrink: 0;
     }
     .sync-badge.offline {
-      background: #450a0a;
-      color: #fca5a5;
-      border-color: #991b1b;
+      background: rgba(234, 179, 8, 0.16);
+      color: #fde047;
+      border-color: rgba(234, 179, 8, 0.4);
     }
-    .dot {
-      width: 8px;
-      height: 8px;
+    .sync-dot {
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: #10b981;
+      background: currentColor;
     }
-    .offline .dot { background: #ef4444; }
-    .controls-bar {
+    .viewing-row {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      margin-top: 10px;
     }
-    label.inline {
-      font-size: 0.85rem;
+    .viewing-row label {
+      font-size: 0.76rem;
       color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
     }
     select, input, textarea, button {
       font-family: inherit;
-      font-size: 0.9rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
+      font-size: 0.85rem;
       color: var(--text);
-      padding: 8px 12px;
-      max-width: 100%;
-      min-width: 0;
     }
-    select.week-select {
+    select, input, textarea {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
       width: 100%;
-      max-width: 100%;
-      display: block;
-      margin-top: 8px;
-    }
-    select:focus, input:focus, textarea:focus {
-      outline: none;
-      border-color: var(--accent);
     }
     button {
       cursor: pointer;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      background: var(--card-2);
       font-weight: 600;
-      transition: background 0.15s, opacity 0.15s;
     }
-    button:hover:not(:disabled) {
-      background: #233357;
-    }
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    button:active { transform: scale(0.98); }
     button.primary {
-      background: var(--accent);
+      background: var(--accent-dark);
       border-color: var(--accent);
       color: #fff;
-    }
-    button.primary:hover:not(:disabled) {
-      background: var(--accent-hover);
     }
     button.danger {
-      background: #7f1d1d;
-      border-color: #991b1b;
-      color: #fecaca;
+      background: rgba(239, 68, 68, 0.18);
+      border-color: var(--red);
+      color: #fca5a5;
     }
-    button.danger:hover:not(:disabled) {
-      background: #991b1b;
+    button.success {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: var(--green);
+      color: #86efac;
     }
-    button.small {
-      padding: 5px 9px;
-      font-size: 0.78rem;
-    }
-    .nav-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 12px 0;
-    }
-    .sub-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .nav-btn {
-      border-radius: 999px;
-      padding: 7px 13px;
-      font-size: 0.84rem;
-      background: var(--card);
-      border: 1px solid var(--border);
-    }
-    .nav-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
+    button.small { padding: 4px 8px; font-size: 0.75rem; }
+
+    /* Cards & Layout */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-      overflow: hidden;
-    }
-    .card-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .card-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-    .pill {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-    }
-    .pill.green { background: #064e3b; color: #6ee7b7; border-color: #047857; }
-    .pill.blue { background: #0c4a6e; color: #7dd3fc; border-color: #0369a1; }
-    .pill.orange { background: #7c2d12; color: #fdba74; border-color: #c2410c; }
-    .pill.purple { background: #4c1d95; color: #d8b4fe; border-color: #6d28d9; }
-    .pill.red { background: #450a0a; color: #fca5a5; border-color: #991b1b; }
-    .pos-badge {
-      display: inline-block;
-      min-width: 34px;
-      text-align: center;
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-size: 0.72rem;
-      font-weight: 700;
-    }
-    .pos-G { background: #0369a1; color: #e0f2fe; }
-    .pos-WF { background: #6d28d9; color: #ede9fe; }
-    .pos-IR { background: #991b1b; color: #fee2e2; }
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.84rem;
-    }
-    th {
-      text-align: left;
-      color: var(--muted);
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 8px 5px;
-      border-bottom: 1px solid var(--border);
-    }
-    td {
-      padding: 8px 5px;
-      border-bottom: 1px solid rgba(38, 54, 89, 0.55);
-      vertical-align: middle;
-    }
-    .matchup-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
       padding: 12px;
       margin-bottom: 10px;
+      overflow: hidden;
     }
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .muted { color: var(--muted); font-size: 0.78rem; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row-wrap { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .between { justify-content: space-between; }
+
+    /* Week Selector Constrained Inside Card */
+    .week-selector {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+    }
+    .week-btn {
+      padding: 6px 4px;
+      font-size: 0.76rem;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .week-btn.active {
+      background: var(--accent-dark);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    th, td {
+      padding: 6px 5px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.7);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      color: var(--muted);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: none; }
+    .player-name { font-weight: 700; color: var(--text); }
+    .player-sub { font-size: 0.68rem; color: var(--muted); }
+    .pill {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+    .pill.ir { color: #fca5a5; border-color: rgba(239, 68, 68, 0.5); }
+    .pill.live { color: #4ade80; border-color: rgba(34, 197, 94, 0.5); }
+
+    /* Sub-tabs inside Rules & Settings */
+    .subtabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .subtab-btn {
+      padding: 7px 4px;
+      font-size: 0.75rem;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .subtab-btn.active {
+      background: var(--accent-dark);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Last Pick Callout */
+    .last-pick {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(168, 85, 247, 0.14));
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .last-pick strong { color: #7dd3fc; }
+
+    /* Matchup Card */
+    .matchup {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+    }
+    .matchup:last-child { margin-bottom: 0; }
     .matchup-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 4px 0;
+      padding: 3px 0;
     }
-    .score-num {
-      font-size: 1.15rem;
-      font-weight: 800;
-    }
-    .winner { color: var(--green); }
-    .slot-group {
-      margin-bottom: 9px;
-    }
-    .slot-label {
-      display: block;
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-      font-weight: 600;
-    }
-    .slot-select {
-      width: 100%;
-    }
-    .grid-2 {
+    .matchup-score { font-weight: 800; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.96);
+      border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      z-index: 40;
+      backdrop-filter: blur(8px);
     }
-    .form-row {
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.68rem;
+      padding: 5px 2px;
+      border-radius: 8px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
     }
-    .form-row > * {
-      flex: 1 1 120px;
+    .nav-btn.active {
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
     }
+
+    /* Auth Gate */
+    #authGate {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+    }
+    .hidden { display: none !important; }
     .toast {
       position: fixed;
-      bottom: 18px;
+      top: 12px;
       left: 50%;
       transform: translateX(-50%);
-      background: #1e293b;
+      background: #0f172a;
       border: 1px solid var(--accent);
       color: #fff;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 0.86rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
       font-weight: 600;
-      z-index: 999;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
-      display: none;
-    }
-    .tx-item {
-      padding: 9px 10px;
-      border-bottom: 1px solid rgba(38, 54, 89, 0.55);
-      font-size: 0.85rem;
-    }
-    .tx-meta {
-      font-size: 0.74rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .muted { color: var(--muted); }
-    .small-text { font-size: 0.78rem; }
-    .lock-banner {
-      background: #450a0a;
-      border: 1px solid #991b1b;
-      color: #fecaca;
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      z-index: 120;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="title-row">
-      <h1>Dean Family Unrivaled 3v3</h1>
-      <span id="syncBadge" class="sync-badge"><span class="dot"></span><span id="syncText">Connecting...</span></span>
+  <!-- Google Sign-In Gate -->
+  <div id="authGate">
+    <div class="auth-card">
+      <h1 style="font-size:1.25rem; margin-bottom:6px;">Dean Family Unrivaled 3v3</h1>
+      <p class="muted" style="margin-bottom:16px;">Sign in with your family Google account to access Season 3.</p>
+      <button id="googleSignInBtn" class="primary" style="width:100%; padding:11px;">Sign in with Google</button>
+      <p id="authError" class="muted" style="color:#fca5a5; margin-top:10px;"></p>
     </div>
-    <div class="controls-bar">
-      <label class="inline" for="viewingTeamSelect">Viewing Team:</label>
-      <select id="viewingTeamSelect"></select>
-      <span id="commishBadge" class="pill green" style="display:none;">Commish Unlocked</span>
-    </div>
-  </header>
+  </div>
 
-  <nav class="nav-tabs" id="navTabs"></nav>
-  <main id="appMain"></main>
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast hidden"></div>
 
-  <!-- Firebase Compat SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <div id="appShell" class="app-shell hidden">
+    <!-- Compact Header -->
+    <header class="header-card">
+      <div class="header-top">
+        <div class="league-title">Dean Family Unrivaled 3v3</div>
+        <div id="syncBadge" class="sync-badge"><span class="sync-dot"></span><span id="syncText">Synced</span></div>
+      </div>
+      <div class="viewing-row">
+        <label for="viewingTeamSelect">Viewing Team</label>
+        <select id="viewingTeamSelect"></select>
+      </div>
+    </header>
+
+    <!-- Main View Container -->
+    <main id="mainView"></main>
+
+    <!-- Bottom Nav -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="scoreboard"><span>Scoreboard</span></button>
+      <button class="nav-btn" data-tab="lineups"><span>Lineups</span></button>
+      <button class="nav-btn" data-tab="roster"><span>Roster</span></button>
+      <button class="nav-btn" data-tab="freeAgents"><span>Free Agents</span></button>
+      <button class="nav-btn" data-tab="settings"><span>Rules &amp; Settings</span></button>
+    </nav>
+  </div>
+
+  <!-- Firebase Compat SDKs (Auth + Realtime Database) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 
   <script>
-    // =========================================================================
-    // 1. FIREBASE CONFIG (Paste your Firebase Web API key on line 332)
-    // =========================================================================
-    const FIREBASE_CONFIG = {
+    // Line 345: Firebase configuration (replace apiKey with your actual key)
+    const firebaseConfig = {
       apiKey: "AIzaSyCvDNQW0pdB-D0sZf9dYSNbIeCcnM0roOI",
       authDomain: "dean-unrivaled.firebaseapp.com",
       databaseURL: "https://dean-unrivaled-default-rtdb.firebaseio.com",
       projectId: "dean-unrivaled",
-      storageBucket: "dean-unrivaled.appspot.com",
-      messagingSenderId: "000000000000",
-      appId: "1:000000000000:web:000000000000"
+      storageBucket: "dean-unrivaled.firebasestorage.app",
+      messagingSenderId: "874074885049",
+      appId: "1:874074885049:web:b03f82b15c560f97f10468"
     };
 
-    const DB_PATH = "leagues/dean-unrivaled-s3";
-    const DEFAULT_COMMISH_PIN = "1234";
-    const DRAFT_ROUNDS = 9;
+    const LEAGUE_PATH = "leagues/dean-unrivaled-s3";
+    const COMMISH_PIN = "1234";
+    const WEEKLY_ADD_LIMIT = 3;
+    const MAX_ACTIVE = 9;
+    const MAX_IR = 1;
 
-    const UNRIVALED_CLUBS = [
-      "Breeze", "Hive", "Laces", "Lunar Owls",
-      "Mist", "Phantom", "Rose", "Vinyl", "Player Pool"
+    // Official Season 3 8-Week Schedule (Tips off Jan 8, 2027)
+    const WEEKS = [
+      { id: 1, label: "Wk 1", dates: ["2027-01-08", "2027-01-09", "2027-01-10", "2027-01-11"], type: "reg" },
+      { id: 2, label: "Wk 2", dates: ["2027-01-15", "2027-01-16", "2027-01-17", "2027-01-18"], type: "reg" },
+      { id: 3, label: "Wk 3", dates: ["2027-01-22", "2027-01-23", "2027-01-24", "2027-01-25"], type: "reg" },
+      { id: 4, label: "Wk 4", dates: ["2027-01-29", "2027-01-30", "2027-01-31", "2027-02-01"], type: "reg" },
+      { id: 5, label: "Wk 5", dates: ["2027-02-05", "2027-02-06", "2027-02-07", "2027-02-08"], type: "reg" },
+      { id: 6, label: "Wk 6", dates: ["2027-02-12", "2027-02-13", "2027-02-14", "2027-02-15"], type: "reg" },
+      { id: 7, label: "Wk 7 (SF)", dates: ["2027-02-19", "2027-02-20", "2027-02-21", "2027-02-22"], type: "sf" },
+      { id: 8, label: "Wk 8 (Finals)", dates: ["2027-02-26", "2027-02-27", "2027-02-28", "2027-03-01"], type: "finals" }
     ];
 
-    // =========================================================================
-    // 2. EXACT SEASON 3 SCHEDULE (8 Periods: 6 Regular + Semifinals + Finals)
-    // =========================================================================
-    const SEASON_WEEKS = [
-      {
-        week: 1,
-        label: "Week 1 (1/8 & 1/11) — Regular Season",
-        type: "regular",
-        days: [
-          { id: "2027-01-08", label: "Fri, Jan 8 (Boston / LA Tour)", tipET: "2027-01-08T19:00:00-05:00" },
-          { id: "2027-01-11", label: "Mon, Jan 11 (Detroit / SF Tour)", tipET: "2027-01-11T19:00:00-05:00" }
-        ]
-      },
-      {
-        week: 2,
-        label: "Week 2 (1/19 & 1/20) — Regular Season",
-        type: "regular",
-        days: [
-          { id: "2027-01-19", label: "Tue, Jan 19 (Miami Opener)", tipET: "2027-01-19T19:30:00-05:00" },
-          { id: "2027-01-20", label: "Wed, Jan 20 (Mist Club Night)", tipET: "2027-01-20T19:30:00-05:00" }
-        ]
-      },
-      {
-        week: 3,
-        label: "Week 3 (1/22–1/26) — Regular Season",
-        type: "regular",
-        days: [
-          { id: "2027-01-22", label: "Fri, Jan 22 (Brooklyn Tour)", tipET: "2027-01-22T19:30:00-05:00" },
-          { id: "2027-01-23", label: "Sat, Jan 23 (Miami)", tipET: "2027-01-23T20:00:00-05:00" },
-          { id: "2027-01-24", label: "Sun, Jan 24 (Minneapolis Tour)", tipET: "2027-01-24T14:00:00-05:00" },
-          { id: "2027-01-26", label: "Tue, Jan 26 (Miami)", tipET: "2027-01-26T19:30:00-05:00" }
-        ]
-      },
-      {
-        week: 4,
-        label: "Week 4 (1/29–2/1) — Regular Season",
-        type: "regular",
-        days: [
-          { id: "2027-01-29", label: "Fri, Jan 29 (Miami)", tipET: "2027-01-29T19:30:00-05:00" },
-          { id: "2027-01-30", label: "Sat, Jan 30 (Hive Club Night)", tipET: "2027-01-30T20:00:00-05:00" },
-          { id: "2027-01-31", label: "Sun, Jan 31 (Rose Club Night)", tipET: "2027-01-31T20:00:00-05:00" },
-          { id: "2027-02-01", label: "Mon, Feb 1 (Phantom Club Night)", tipET: "2027-02-01T19:30:00-05:00" }
-        ]
-      },
-      {
-        week: 5,
-        label: "Week 5 (2/5–2/8) — Regular Season",
-        type: "regular",
-        days: [
-          { id: "2027-02-05", label: "Fri, Feb 5 (Miami)", tipET: "2027-02-05T19:30:00-05:00" },
-          { id: "2027-02-06", label: "Sat, Feb 6 (Miami)", tipET: "2027-02-06T20:00:00-05:00" },
-          { id: "2027-02-07", label: "Sun, Feb 7 (Vinyl Club Night)", tipET: "2027-02-07T20:00:00-05:00" },
-          { id: "2027-02-08", label: "Mon, Feb 8 (Breeze Club Night)", tipET: "2027-02-08T19:30:00-05:00" }
-        ]
-      },
-      {
-        week: 6,
-        label: "Week 6 (2/12–2/23) — Regular Season",
-        type: "regular",
-        days: [
-          { id: "2027-02-12", label: "Fri, Feb 12 (Houston Tour)", tipET: "2027-02-12T19:30:00-05:00" },
-          { id: "2027-02-13", label: "Sat, Feb 13 (Miami)", tipET: "2027-02-13T20:00:00-05:00" },
-          { id: "2027-02-15", label: "Mon, Feb 15 (Philly Tour)", tipET: "2027-02-15T19:30:00-05:00" },
-          { id: "2027-02-23", label: "Tue, Feb 23 (Fan Appreciation)", tipET: "2027-02-23T20:00:00-05:00" }
-        ]
-      },
-      {
-        week: 7,
-        label: "Week 7 (2/26–3/1) — Semifinals",
-        type: "semifinals",
-        days: [
-          { id: "2027-02-26", label: "Fri, Feb 26 (Allyship Weekend)", tipET: "2027-02-26T19:30:00-05:00" },
-          { id: "2027-02-27", label: "Sat, Feb 27 (Allyship Weekend)", tipET: "2027-02-27T17:00:00-05:00" },
-          { id: "2027-02-28", label: "Sun, Feb 28 (Laces Club Night)", tipET: "2027-02-28T20:00:00-05:00" },
-          { id: "2027-03-01", label: "Mon, Mar 1 (Lunar Owls Night)", tipET: "2027-03-01T19:30:00-05:00" }
-        ]
-      },
-      {
-        week: 8,
-        label: "Week 8 (3/5) — Championship & 3rd Place",
-        type: "finals",
-        days: [
-          { id: "2027-03-05", label: "Fri, Mar 5 (305 Day 4-Game Finale)", tipET: "2027-03-05T13:00:00-05:00" }
-        ]
-      }
-    ];
-
-    const ALL_GAME_DAYS = SEASON_WEEKS.flatMap(w => w.days.map(d => ({ ...d, week: w.week })));
-
-    // =========================================================================
-    // 3. ALL 54 OFFICIAL SEASON 3 PLAYERS (48 Club Players + 6 Player Pool)
-    // =========================================================================
-    const DEFAULT_PLAYERS = [
-      // Breeze (6)
-      { id: "p_bueckers", name: "Paige Bueckers", pos: "G", club: "Breeze", rank: 4 },
-      { id: "p_copper", name: "Kahleah Copper", pos: "W/F", club: "Breeze", rank: 10 },
-      { id: "p_malonga", name: "Dominique Malonga", pos: "W/F", club: "Breeze", rank: 15 },
-      { id: "p_carrington", name: "DiJonai Carrington", pos: "W/F", club: "Breeze", rank: 24 },
-      { id: "p_billings", name: "Monique Billings", pos: "W/F", club: "Breeze", rank: 37 },
-      { id: "p_chen", name: "Kaitlyn Chen", pos: "G", club: "Breeze", rank: 46 },
-
-      // Hive (6)
-      { id: "p_miles", name: "Olivia Miles", pos: "G", club: "Hive", rank: 13 },
-      { id: "p_citron", name: "Sonia Citron", pos: "G", club: "Hive", rank: 18 },
-      { id: "p_brink", name: "Cameron Brink", pos: "W/F", club: "Hive", rank: 19 },
-      { id: "p_hillmon", name: "Naz Hillmon", pos: "W/F", club: "Hive", rank: 33 },
-      { id: "p_hiedeman", name: "Natisha Hiedeman", pos: "G", club: "Hive", rank: 39 },
-      { id: "p_burrell", name: "Rae Burrell", pos: "W/F", club: "Hive", rank: 42 },
-
-      // Laces (6)
-      { id: "p_young", name: "Jackie Young", pos: "G", club: "Laces", rank: 5 },
-      { id: "p_sabally", name: "Satou Sabally", pos: "W/F", club: "Laces", rank: 8 },
-      { id: "p_williams_g", name: "Gabby Williams", pos: "W/F", club: "Laces", rank: 11 },
-      { id: "p_siegrist", name: "Maddy Siegrist", pos: "W/F", club: "Laces", rank: 28 },
-      { id: "p_shepard", name: "Jessica Shepard", pos: "W/F", club: "Laces", rank: 34 },
-      { id: "p_johannes", name: "Marine Johannès", pos: "G", club: "Laces", rank: 41 },
-
-      // Lunar Owls (6)
-      { id: "p_collier", name: "Napheesa Collier", pos: "W/F", club: "Lunar Owls", rank: 1 },
-      { id: "p_diggins", name: "Skylar Diggins", pos: "G", club: "Lunar Owls", rank: 12 },
-      { id: "p_mabrey", name: "Marina Mabrey", pos: "G", club: "Lunar Owls", rank: 17 },
-      { id: "p_williams_c", name: "Courtney Williams", pos: "G", club: "Lunar Owls", rank: 21 },
-      { id: "p_fagbenle", name: "Temi Fágbénlé", pos: "W/F", club: "Lunar Owls", rank: 36 },
-      { id: "p_taylor_s", name: "Sydney Taylor", pos: "G", club: "Lunar Owls", rank: 47 },
-
-      // Mist (6)
-      { id: "p_stewart", name: "Breanna Stewart", pos: "W/F", club: "Mist", rank: 2 },
-      { id: "p_ogunbowale", name: "Arike Ogunbowale", pos: "G", club: "Mist", rank: 7 },
-      { id: "p_burton", name: "Veronica Burton", pos: "G", club: "Mist", rank: 26 },
-      { id: "p_carleton", name: "Bridget Carleton", pos: "W/F", club: "Mist", rank: 32 },
-      { id: "p_rice", name: "Kiki Rice", pos: "G", club: "Mist", rank: 38 },
-      { id: "p_harrison", name: "Isabelle Harrison", pos: "W/F", club: "Mist", rank: 44 },
-
-      // Phantom (6)
-      { id: "p_plum", name: "Kelsey Plum", pos: "G", club: "Phantom", rank: 3 },
-      { id: "p_mcbride", name: "Kayla McBride", pos: "G", club: "Phantom", rank: 14 },
-      { id: "p_edwards", name: "Aaliyah Edwards", pos: "W/F", club: "Phantom", rank: 22 },
-      { id: "p_cloud", name: "Natasha Cloud", pos: "G", club: "Phantom", rank: 23 },
-      { id: "p_hayes", name: "Tiffany Hayes", pos: "G", club: "Phantom", rank: 31 },
-      { id: "p_yueru", name: "Li Yueru", pos: "W/F", club: "Phantom", rank: 43 },
-
-      // Rose (6)
-      { id: "p_gray_c", name: "Chelsea Gray", pos: "G", club: "Rose", rank: 9 },
-      { id: "p_austin", name: "Shakira Austin", pos: "W/F", club: "Rose", rank: 16 },
-      { id: "p_sykes", name: "Brittney Sykes", pos: "G", club: "Rose", rank: 20 },
-      { id: "p_hull", name: "Lexie Hull", pos: "W/F", club: "Rose", rank: 35 },
-      { id: "p_thornton", name: "Kayla Thornton", pos: "W/F", club: "Rose", rank: 40 },
-      { id: "p_james", name: "Aziaha James", pos: "G", club: "Rose", rank: 45 },
-
-      // Vinyl (6)
-      { id: "p_gray_a", name: "Allisha Gray", pos: "G", club: "Vinyl", rank: 6 },
-      { id: "p_howard", name: "Rhyne Howard", pos: "W/F", club: "Vinyl", rank: 10 },
-      { id: "p_hamby", name: "Dearica Hamby", pos: "W/F", club: "Vinyl", rank: 15 },
-      { id: "p_canada", name: "Jordin Canada", pos: "G", club: "Vinyl", rank: 27 },
-      { id: "p_johnson_f", name: "Flau'jae Johnson", pos: "G", club: "Vinyl", rank: 29 },
-      { id: "p_morrow", name: "Aneesah Morrow", pos: "W/F", club: "Vinyl", rank: 30 },
-
-      // Official Season 3 Player Pool / Injury Relief Reserves (6)
-      { id: "p_griner", name: "Brittney Griner", pos: "W/F", club: "Player Pool", rank: 49 },
-      { id: "p_charles_k", name: "Kaila Charles", pos: "W/F", club: "Player Pool", rank: 50 },
-      { id: "p_nelson_ododa", name: "Olivia Nelson-Ododa", pos: "W/F", club: "Player Pool", rank: 51 },
-      { id: "p_jaquez", name: "Gabriela Jaquez", pos: "G", club: "Player Pool", rank: 52 },
-      { id: "p_latson", name: "Ta'Niya Latson", pos: "G", club: "Player Pool", rank: 53 },
-      { id: "p_johnson_r", name: "Raven Johnson", pos: "G", club: "Player Pool", rank: 54 }
-    ];
-
-    const DEFAULT_REGULAR_SCHEDULE = {
-      1: [["t0", "t1"], ["t2", "t3"]],
-      2: [["t0", "t2"], ["t1", "t3"]],
-      3: [["t0", "t3"], ["t1", "t2"]],
-      4: [["t1", "t0"], ["t3", "t2"]],
-      5: [["t2", "t0"], ["t3", "t1"]],
-      6: [["t3", "t0"], ["t2", "t1"]]
+    const REG_MATCHUPS = {
+      1: [["david", "grace"], ["erin", "joey"]],
+      2: [["david", "erin"], ["grace", "joey"]],
+      3: [["david", "joey"], ["grace", "erin"]],
+      4: [["grace", "david"], ["joey", "erin"]],
+      5: [["erin", "david"], ["joey", "grace"]],
+      6: [["joey", "david"], ["erin", "grace"]]
     };
 
-    const DEFAULT_SETTINGS = {
-      ptsWeight: 1.0,
-      rebWeight: 1.2,
-      astWeight: 1.5,
-      stlWeight: 3.0,
-      blkWeight: 3.0,
-      toWeight: -1.0,
-      activeRosterLimit: 9,
-      irRosterLimit: 1,
-      weeklyAddLimit: 3,
-      autoLockAtTip: true
-    };
+    const CLUB_PLAYERS_SEED = [
+      ["Breanna Stewart", "Mist"], ["Napheesa Collier", "Lunar Owls"], ["A'ja Wilson", "Aces"], ["Sabrina Ionescu", "Phantom"],
+      ["Chelsea Gray", "Rose"], ["Arike Ogunbowale", "Vinyl"], ["Kelsey Plum", "Laces"], ["Jewell Loyd", "Mist"],
+      ["Jackie Young", "Laces"], ["Kahleah Copper", "Rose"], ["Rhyne Howard", "Vinyl"], ["Skylar Diggins-Smith", "Lunar Owls"],
+      ["Courtney Williams", "Lunar Owls"], ["Allisha Gray", "Lunar Owls"], ["Kayla McBride", "Laces"], ["Alyssa Thomas", "Laces"],
+      ["Dearica Hamby", "Vinyl"], ["Aliyah Boston", "Vinyl"], ["Brittney Sykes", "Rose"], ["Angel Reese", "Rose"],
+      ["Azurá Stevens", "Rose"], ["Lexie Hull", "Rose"], ["Rickea Jackson", "Mist"], ["DiJonai Carrington", "Mist"],
+      ["Aaliyah Edwards", "Mist"], ["Courtney Vandersloot", "Mist"], ["Satou Sabally", "Phantom"], ["Brittney Griner", "Phantom"],
+      ["Marina Mabrey", "Phantom"], ["Natasha Cloud", "Phantom"], ["Katie Lou Samuelson", "Phantom"], ["Stefanie Dolson", "Laces"],
+      ["Tiffany Hayes", "Laces"], ["Kate Martin", "Laces"], ["Jordin Canada", "Vinyl"], ["Rae Burrell", "Vinyl"],
+      ["Shakira Austin", "Lunar Owls"], ["Cameron Brink", "Lunar Owls"], ["Nneka Ogwumike", "Mist"], ["Kelsey Mitchell", "Phantom"],
+      ["Jonquel Jones", "Laces"], ["Natisha Hiedeman", "Rose"], ["Betnijah Laney-Hamilton", "Vinyl"], ["Elena Delle Donne", "Mist"],
+      ["DeWanna Bonner", "Phantom"], ["Ezi Magbegor", "Lunar Owls"], ["Alanna Smith", "Rose"], ["Tasha Mack", "Vinyl"],
+      ["Reserve 1", "Player Pool"], ["Reserve 2", "Player Pool"], ["Reserve 3", "Player Pool"],
+      ["Reserve 4", "Player Pool"], ["Reserve 5", "Player Pool"], ["Reserve 6", "Player Pool"]
+    ];
 
-    function buildDefaultTeams() {
-      return [
-        { id: "t0", manager: "David", name: "David's 3v3", roster: [], ir: [] },
-        { id: "t1", manager: "Grace", name: "Grace's 3v3", roster: [], ir: [] },
-        { id: "t2", manager: "Erin", name: "Erin's 3v3", roster: [], ir: [] },
-        { id: "t3", manager: "Joey", name: "Joey's 3v3", roster: [], ir: [] }
-      ];
-    }
-
-    // =========================================================================
-    // 4. DEFAULT LEAGUE STATE
-    // =========================================================================
     function buildDefaultState() {
+      const players = {};
+      CLUB_PLAYERS_SEED.forEach(([name, club], idx) => {
+        const id = "p" + (idx + 1);
+        players[id] = { id, name, club, preRank: idx + 1, stats: {} };
+      });
       return {
-        commishPin: DEFAULT_COMMISH_PIN,
-        settings: { ...DEFAULT_SETTINGS },
-        teams: buildDefaultTeams(),
-        players: DEFAULT_PLAYERS,
-        regularSchedule: { ...DEFAULT_REGULAR_SCHEDULE },
+        teams: {
+          david: { id: "david", name: "David", roster: [], ir: [], weeklyAdds: {} },
+          grace: { id: "grace", name: "Grace", roster: [], ir: [], weeklyAdds: {} },
+          erin: { id: "erin", name: "Erin", roster: [], ir: [], weeklyAdds: {} },
+          joey: { id: "joey", name: "Joey", roster: [], ir: [], weeklyAdds: {} }
+        },
+        players,
         lineups: {},
         boxScores: {},
-        weeklyAdds: {},
-        draft: {
-          order: ["t3", "t2", "t1", "t0"], // Joey, Erin, Grace, David
-          picks: [],
-          completed: false
-        },
-        transactions: []
+        draft: { status: "active", order: ["david", "grace", "erin", "joey"], picks: [] },
+        trades: [],
+        transactions: [],
+        settings: { scoring: { pts: 1, reb: 1.2, ast: 1.5, stl: 3, blk: 3, to: -1 } }
       };
     }
 
-    // =========================================================================
-    // 5. APP STATE & FIREBASE SYNC
-    // =========================================================================
     let state = buildDefaultState();
     let activeTab = "scoreboard";
-    let settingsSubTab = "rules"; // "rules" | "draft" | "trades" | "transactions"
-    let viewingTeamId = "t0";
-    let selectedWeek = 1;
-    let selectedBoxDay = ALL_GAME_DAYS[0].id;
-    let rosterViewTeamId = "t0";
-    let isCommish = false;
-    let db = null;
+    let settingsSubTab = "draft";
+    let selectedWeek = getCurrentWeekId();
+    let viewingTeamId = localStorage.getItem("unrivaled_viewing_team") || "david";
+    let commishUnlocked = false;
     let dbRef = null;
+    let currentUser = null;
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const database = firebase.database();
 
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
-      el.style.display = "block";
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
+      el.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
     }
 
-    function setSyncStatus(online, text) {
+    function setSyncStatus(synced, text) {
       const badge = document.getElementById("syncBadge");
       const label = document.getElementById("syncText");
-      badge.className = online ? "sync-badge" : "sync-badge offline";
-      label.textContent = text;
+      badge.classList.toggle("offline", !synced);
+      label.textContent = text || (synced ? "Synced" : "Offline");
     }
 
-    function getSchedulePairsForWeek(weekNum) {
-      const sched = state.regularSchedule || DEFAULT_REGULAR_SCHEDULE;
-      const rawPairs = sched[weekNum] || sched[String(weekNum)] || DEFAULT_REGULAR_SCHEDULE[weekNum] || [];
-      const list = Array.isArray(rawPairs) ? rawPairs : Object.values(rawPairs);
-      return list.filter(pair => Array.isArray(pair) && pair.length >= 2);
-    }
-
-    function normalizeTeams(rawTeams) {
-      const base = buildDefaultTeams();
-      if (!rawTeams) return base;
-      const list = Array.isArray(rawTeams) ? rawTeams : Object.values(rawTeams);
-      return base.map((defTeam, idx) => {
-        const matched = list.find(t => t && t.id === defTeam.id) || list[idx] || {};
-        return {
-          id: defTeam.id,
-          manager: matched.manager || defTeam.manager,
-          name: matched.name || defTeam.name,
-          roster: Array.isArray(matched.roster) ? matched.roster : (matched.roster ? Object.values(matched.roster) : []),
-          ir: Array.isArray(matched.ir) ? matched.ir : (matched.ir ? Object.values(matched.ir) : [])
-        };
-      });
-    }
-
-    function normalizeState(raw) {
-      const def = buildDefaultState();
-      if (!raw || typeof raw !== "object") return def;
-
-      const normalizedSchedule = { ...DEFAULT_REGULAR_SCHEDULE };
-      if (raw.regularSchedule) {
-        for (let w = 1; w <= 6; w++) {
-          const entry = raw.regularSchedule[w] || raw.regularSchedule[String(w)];
-          if (Array.isArray(entry) && entry.length > 0) {
-            normalizedSchedule[w] = entry.filter(p => Array.isArray(p) && p.length >= 2);
-          } else if (entry && typeof entry === "object") {
-            const vals = Object.values(entry).filter(p => Array.isArray(p) && p.length >= 2);
-            if (vals.length > 0) normalizedSchedule[w] = vals;
-          }
-        }
-      }
-
-      const rawPlayers = Array.isArray(raw.players)
-        ? raw.players
-        : (raw.players && typeof raw.players === "object" ? Object.values(raw.players) : def.players);
-
-      return {
-        ...def,
-        ...raw,
-        commishPin: String(raw.commishPin || DEFAULT_COMMISH_PIN),
-        settings: { ...DEFAULT_SETTINGS, ...(raw.settings || {}) },
-        teams: normalizeTeams(raw.teams),
-        players: rawPlayers.length > 0 ? rawPlayers : def.players,
-        regularSchedule: normalizedSchedule,
-        lineups: raw.lineups || {},
-        boxScores: raw.boxScores || {},
-        weeklyAdds: raw.weeklyAdds || {},
-        draft: {
-          ...def.draft,
-          ...(raw.draft || {}),
-          order: Array.isArray(raw.draft?.order) && raw.draft.order.length === 4 ? raw.draft.order : def.draft.order,
-          picks: Array.isArray(raw.draft?.picks) ? raw.draft.picks : []
-        },
-        transactions: Array.isArray(raw.transactions)
-          ? raw.transactions
-          : (raw.transactions && typeof raw.transactions === "object" ? Object.values(raw.transactions) : [])
-      };
-    }
-
-    function initFirebase() {
-      try {
-        if (!firebase.apps.length) {
-          firebase.initializeApp(FIREBASE_CONFIG);
-        }
-        db = firebase.database();
-        dbRef = db.ref(DB_PATH);
-
-        db.ref(".info/connected").on("value", snap => {
-          if (snap.val() === true) {
-            setSyncStatus(true, "Live Synced");
-          } else {
-            setSyncStatus(false, "Offline / Local Cache");
-          }
-        });
-
-        dbRef.on("value", snap => {
-          const val = snap.val();
-          if (val) {
-            state = normalizeState(val);
-            localStorage.setItem("dean_unrivaled_v3", JSON.stringify(state));
-            renderAll();
-          } else {
-            saveState();
-          }
-        }, err => {
-          console.error("Firebase read error:", err);
-          setSyncStatus(false, "Sync Error");
-          renderAll();
-        });
-      } catch (e) {
-        console.error("Firebase init failed:", e);
-        const cached = localStorage.getItem("dean_unrivaled_v3");
-        if (cached) state = normalizeState(JSON.parse(cached));
-        setSyncStatus(false, "Local Mode");
-        renderAll();
-      }
-    }
-
-    function saveState() {
-      localStorage.setItem("dean_unrivaled_v3", JSON.stringify(state));
-      if (dbRef) {
-        dbRef.set(state).catch(err => {
-          console.error("Save error:", err);
-          showToast("Sync save failed—check connection.");
-        });
-      }
-      renderAll();
-    }
-
-    function manualRefresh() {
-      if (!dbRef) {
-        renderAll();
-        showToast("Refreshed local view.");
-        return;
-      }
-      dbRef.once("value").then(snap => {
-        if (snap.val()) {
-          state = normalizeState(snap.val());
-          renderAll();
-          showToast("Synced latest data from Firebase.");
-        }
-      });
-    }
-
-    function logTransaction(type, teamId, summary) {
-      const team = getTeam(teamId);
-      state.transactions.unshift({
-        id: "tx_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        type,
-        teamId: teamId || "",
-        teamName: team ? `${team.name} (${team.manager})` : "League",
-        summary,
-        timestamp: new Date().toLocaleString("en-US", {
-          month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
-        })
-      });
-    }
-
-    // =========================================================================
-    // 6. HELPERS & SCORING ENGINE
-    // =========================================================================
-    function getSettings() {
-      return { ...DEFAULT_SETTINGS, ...(state.settings || {}) };
-    }
-
-    function getTeam(teamId) {
-      return state.teams.find(t => t.id === teamId) || state.teams[0];
-    }
-
-    function getPlayer(playerId) {
-      return state.players.find(p => p.id === playerId) || null;
-    }
-
-    function getRosteredSet() {
-      const set = new Set();
-      state.teams.forEach(t => {
-        (t.roster || []).forEach(id => set.add(id));
-        (t.ir || []).forEach(id => set.add(id));
-      });
-      return set;
-    }
-
-    function calcFantasyPoints(stat) {
-      if (!stat) return 0;
-      const cfg = getSettings();
-      const pts = Number(stat.pts || 0) * Number(cfg.ptsWeight);
-      const reb = Number(stat.reb || 0) * Number(cfg.rebWeight);
-      const ast = Number(stat.ast || 0) * Number(cfg.astWeight);
-      const stl = Number(stat.stl || 0) * Number(cfg.stlWeight);
-      const blk = Number(stat.blk || 0) * Number(cfg.blkWeight);
-      const to  = Number(stat.to  || 0) * Number(cfg.toWeight);
-      return Math.round((pts + reb + ast + stl + blk + to) * 10) / 10;
-    }
-
-    function getPlayerSeasonTotals(playerId) {
-      const totals = { pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, to: 0, fpts: 0, gp: 0 };
-      Object.values(state.boxScores || {}).forEach(dayMap => {
-        if (dayMap && dayMap[playerId]) {
-          const st = dayMap[playerId];
-          totals.pts += Number(st.pts || 0);
-          totals.reb += Number(st.reb || 0);
-          totals.ast += Number(st.ast || 0);
-          totals.stl += Number(st.stl || 0);
-          totals.blk += Number(st.blk || 0);
-          totals.to  += Number(st.to  || 0);
-          totals.fpts += calcFantasyPoints(st);
-          totals.gp += 1;
-        }
-      });
-      totals.fpts = Math.round(totals.fpts * 10) / 10;
-      return totals;
-    }
-
-    function isDayLocked(dayObj) {
-      const cfg = getSettings();
-      if (!cfg.autoLockAtTip) return false;
-      if (isCommish) return false;
-      const tipTime = new Date(dayObj.tipET).getTime();
-      return Date.now() >= tipTime;
-    }
-
-    function isPastTipOff(dayObj) {
-      return Date.now() >= new Date(dayObj.tipET).getTime();
-    }
-
-    function getTeamDayPoints(teamId, dayId) {
-      const lineup = state.lineups?.[dayId]?.[teamId] || {};
-      const dayStats = state.boxScores?.[dayId] || {};
-      const used = new Set();
-      let sum = 0;
-      ["G", "WF", "FLEX"].forEach(slot => {
-        const pid = lineup[slot];
-        if (pid && !used.has(pid) && dayStats[pid]) {
-          used.add(pid);
-          sum += calcFantasyPoints(dayStats[pid]);
-        }
-      });
-      return Math.round(sum * 10) / 10;
-    }
-
-    function getTeamWeekPoints(teamId, weekNum) {
-      const wk = SEASON_WEEKS.find(w => w.week === weekNum);
-      if (!wk) return 0;
-      let sum = 0;
-      wk.days.forEach(d => {
-        sum += getTeamDayPoints(teamId, d.id);
-      });
-      return Math.round(sum * 10) / 10;
-    }
-
-    function computeStandings() {
-      const records = {};
-      state.teams.forEach(t => {
-        records[t.id] = { team: t, w: 0, l: 0, ties: 0, pf: 0, pa: 0 };
-      });
-      for (let w = 1; w <= 6; w++) {
-        const pairs = getSchedulePairsForWeek(w);
-        pairs.forEach(([aId, bId]) => {
-          if (!records[aId] || !records[bId]) return;
-          const aPts = getTeamWeekPoints(aId, w);
-          const bPts = getTeamWeekPoints(bId, w);
-          records[aId].pf = Math.round((records[aId].pf + aPts) * 10) / 10;
-          records[aId].pa = Math.round((records[aId].pa + bPts) * 10) / 10;
-          records[bId].pf = Math.round((records[bId].pf + bPts) * 10) / 10;
-          records[bId].pa = Math.round((records[bId].pa + aPts) * 10) / 10;
-          if (aPts > 0 || bPts > 0) {
-            if (aPts > bPts) { records[aId].w++; records[bId].l++; }
-            else if (bPts > aPts) { records[bId].w++; records[aId].l++; }
-            else { records[aId].ties++; records[bId].ties++; }
-          }
-        });
-      }
-      return Object.values(records).sort((a, b) => {
-        if (b.w !== a.w) return b.w - a.w;
-        return b.pf - a.pf;
-      });
-    }
-
-    function getMatchupsForWeek(weekNum) {
-      if (weekNum <= 6) {
-        return getSchedulePairsForWeek(weekNum).map(([a, b], idx) => ({
-          label: `Regular Season Matchup ${idx + 1}`,
-          teamA: a,
-          teamB: b,
-          seedA: null,
-          seedB: null
-        }));
-      }
-      const seeds = computeStandings();
-      const seedRankMap = {};
-      seeds.forEach((row, idx) => { seedRankMap[row.team.id] = idx + 1; });
-
-      if (weekNum === 7) {
-        return [
-          {
-            label: "Semifinal 1 (#1 Seed vs #4 Seed)",
-            teamA: seeds[0].team.id,
-            teamB: seeds[3].team.id,
-            seedA: 1,
-            seedB: 4
-          },
-          {
-            label: "Semifinal 2 (#2 Seed vs #3 Seed)",
-            teamA: seeds[1].team.id,
-            teamB: seeds[2].team.id,
-            seedA: 2,
-            seedB: 3
-          }
-        ];
-      }
-      const sf1A = seeds[0].team.id, sf1B = seeds[3].team.id;
-      const sf2A = seeds[1].team.id, sf2B = seeds[2].team.id;
-      const sf1Winner = getTeamWeekPoints(sf1A, 7) >= getTeamWeekPoints(sf1B, 7) ? sf1A : sf1B;
-      const sf1Loser  = sf1Winner === sf1A ? sf1B : sf1A;
-      const sf2Winner = getTeamWeekPoints(sf2A, 7) >= getTeamWeekPoints(sf2B, 7) ? sf2A : sf2B;
-      const sf2Loser  = sf2Winner === sf2A ? sf2B : sf2A;
-      return [
-        {
-          label: "🏆 Season 3 Championship",
-          teamA: sf1Winner,
-          teamB: sf2Winner,
-          seedA: seedRankMap[sf1Winner],
-          seedB: seedRankMap[sf2Winner]
-        },
-        {
-          label: "🥉 3rd-Place Game",
-          teamA: sf1Loser,
-          teamB: sf2Loser,
-          seedA: seedRankMap[sf1Loser],
-          seedB: seedRankMap[sf2Loser]
-        }
-      ];
-    }
-
-    function getCurrentWeekNumber() {
-      const now = Date.now();
-      for (const wk of SEASON_WEEKS) {
-        const lastDay = wk.days[wk.days.length - 1];
-        const endWindow = new Date(lastDay.tipET).getTime() + 6 * 3600 * 1000;
-        if (now <= endWindow) return wk.week;
+    function getCurrentWeekId() {
+      const today = new Date().toISOString().slice(0, 10);
+      for (const w of WEEKS) {
+        if (today <= w.dates[w.dates.length - 1]) return w.id;
       }
       return 8;
-    }
-
-    function getWeeklyAddsUsed(teamId, weekNum) {
-      const wa = state.weeklyAdds || {};
-      const wkObj = wa[weekNum] || wa[String(weekNum)] || {};
-      return Number(wkObj[teamId] || 0);
-    }
-
-    // =========================================================================
-    // 7. COMMISH PIN & HEADER CONTROLS
-    // =========================================================================
-    function toggleCommish() {
-      if (isCommish) {
-        isCommish = false;
-        showToast("Commissioner mode locked.");
-        renderAll();
-        return;
-      }
-      const entered = prompt("Enter Commissioner PIN:");
-      if (entered === null) return;
-      const trimmed = entered.trim();
-      const savedPin = String(state.commishPin || DEFAULT_COMMISH_PIN);
-      if (trimmed === savedPin || trimmed === DEFAULT_COMMISH_PIN) {
-        state.commishPin = trimmed;
-        isCommish = true;
-        showToast("Commissioner mode unlocked.");
-        renderAll();
-      } else {
-        showToast("Incorrect PIN.");
-      }
-    }
-
-    function renderHeaderControls() {
-      const sel = document.getElementById("viewingTeamSelect");
-      sel.innerHTML = state.teams.map(t =>
-        `<option value="${t.id}" ${t.id === viewingTeamId ? "selected" : ""}>${escapeHtml(t.name)} (${escapeHtml(t.manager)})</option>`
-      ).join("");
-      sel.onchange = e => {
-        viewingTeamId = e.target.value;
-        rosterViewTeamId = viewingTeamId;
-        renderAll();
-      };
-
-      const commishBadge = document.getElementById("commishBadge");
-      commishBadge.style.display = isCommish ? "inline-block" : "none";
-
-      const tabs = [
-        { id: "scoreboard", label: "Scoreboard" },
-        { id: "lineups", label: "Daily Lineups" },
-        { id: "rosters", label: "Rosters & Waivers" },
-        { id: "boxscores", label: "Box Scores" },
-        { id: "rules", label: "Rules & Settings" }
-      ];
-      document.getElementById("navTabs").innerHTML = tabs.map(t =>
-        `<button class="nav-btn ${activeTab === t.id ? "active" : ""}" onclick="switchTab('${t.id}')">${t.label}</button>`
-      ).join("");
-    }
-
-    function switchTab(tabId) {
-      activeTab = tabId;
-      if (tabId === "lineups") {
-        selectedWeek = getCurrentWeekNumber();
-      }
-      renderAll();
     }
 
     function escapeHtml(str) {
@@ -1009,75 +487,221 @@
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
-    // =========================================================================
-    // 8. TAB 1: SCOREBOARD & STANDINGS
-    // =========================================================================
-    function renderScoreboard() {
-      const matchups = getMatchupsForWeek(selectedWeek);
-      const standings = computeStandings();
+    function scoreLine(line) {
+      if (!line) return 0;
+      const s = state.settings?.scoring || { pts: 1, reb: 1.2, ast: 1.5, stl: 3, blk: 3, to: -1 };
+      return +(
+        (Number(line.pts) || 0) * s.pts +
+        (Number(line.reb) || 0) * s.reb +
+        (Number(line.ast) || 0) * s.ast +
+        (Number(line.stl) || 0) * s.stl +
+        (Number(line.blk) || 0) * s.blk +
+        (Number(line.to) || 0) * s.to
+      ).toFixed(1);
+    }
 
+    function getAllBoxDates() {
+      return Object.keys(state.boxScores || {}).sort();
+    }
+
+    function getPlayerSeasonTotals(playerId) {
+      const totals = { gp: 0, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, to: 0, fpts: 0 };
+      const dates = getAllBoxDates();
+      for (const d of dates) {
+        const line = state.boxScores[d]?.[playerId];
+        if (!line) continue;
+        totals.gp += 1;
+        totals.pts += Number(line.pts) || 0;
+        totals.reb += Number(line.reb) || 0;
+        totals.ast += Number(line.ast) || 0;
+        totals.stl += Number(line.stl) || 0;
+        totals.blk += Number(line.blk) || 0;
+        totals.to += Number(line.to) || 0;
+        totals.fpts += scoreLine(line);
+      }
+      totals.fpts = +totals.fpts.toFixed(1);
+      return totals;
+    }
+
+    function computeCurrentRanks() {
+      const hasAnyStats = getAllBoxDates().some(d => Object.keys(state.boxScores[d] || {}).length > 0);
+      const ranks = {};
+      if (!hasAnyStats) return ranks; // Cur Rnk blank before season starts
+      const list = Object.values(state.players || {}).map(p => ({
+        id: p.id,
+        preRank: Number(p.preRank) || 999,
+        fpts: getPlayerSeasonTotals(p.id).fpts
+      }));
+      list.sort((a, b) => (b.fpts - a.fpts) || (a.preRank - b.preRank));
+      list.forEach((item, idx) => { ranks[item.id] = idx + 1; });
+      return ranks;
+    }
+
+    function getOwnerMap() {
+      const map = {};
+      Object.values(state.teams || {}).forEach(t => {
+        (t.roster || []).forEach(pid => { map[pid] = { teamId: t.id, slot: "active" }; });
+        (t.ir || []).forEach(pid => { map[pid] = { teamId: t.id, slot: "ir" }; });
+      });
+      return map;
+    }
+
+    function getTeamWeekScore(teamId, weekId) {
+      const week = WEEKS.find(w => w.id === weekId);
+      if (!week) return 0;
+      const team = state.teams[teamId];
+      if (!team) return 0;
+      let total = 0;
+      for (const d of week.dates) {
+        const activeIds = state.lineups?.[d]?.[teamId] || team.roster || [];
+        const dayBox = state.boxScores?.[d] || {};
+        for (const pid of activeIds) {
+          if (dayBox[pid]) total += scoreLine(dayBox[pid]);
+        }
+      }
+      return +total.toFixed(1);
+    }
+
+    function getStandings() {
+      const rows = Object.values(state.teams || {}).map(t => ({
+        id: t.id, name: t.name, w: 0, l: 0, pf: 0
+      }));
+      const byId = Object.fromEntries(rows.map(r => [r.id, r]));
+      for (let wk = 1; wk <= 6; wk++) {
+        const pairs = REG_MATCHUPS[wk] || [];
+        for (const [a, b] of pairs) {
+          const sa = getTeamWeekScore(a, wk);
+          const sb = getTeamWeekScore(b, wk);
+          byId[a].pf = +(byId[a].pf + sa).toFixed(1);
+          byId[b].pf = +(byId[b].pf + sb).toFixed(1);
+          if (sa > sb) { byId[a].w++; byId[b].l++; }
+          else if (sb > sa) { byId[b].w++; byId[a].l++; }
+        }
+      }
+      rows.sort((a, b) => (b.w - a.w) || (b.pf - a.pf));
+      return rows;
+    }
+
+    function getWeekMatchups(weekId) {
+      if (weekId <= 6) return REG_MATCHUPS[weekId] || [];
+      const st = getStandings();
+      if (weekId === 7) return [[st[0].id, st[3].id], [st[1].id, st[2].id]];
+      // Week 8 Championship & 3rd Place
+      const s1a = getTeamWeekScore(st[0].id, 7), s1b = getTeamWeekScore(st[3].id, 7);
+      const w1 = s1a >= s1b ? st[0].id : st[3].id;
+      const l1 = s1a >= s1b ? st[3].id : st[0].id;
+      const s2a = getTeamWeekScore(st[1].id, 7), s2b = getTeamWeekScore(st[2].id, 7);
+      const w2 = s2a >= s2b ? st[1].id : st[2].id;
+      const l2 = s2a >= s2b ? st[2].id : st[1].id;
+      return [[w1, w2], [l1, l2]];
+    }
+
+    function normalizeState(raw) {
+      const base = buildDefaultState();
+      if (!raw) return base;
+      const merged = Object.assign(base, raw);
+      merged.teams = merged.teams || base.teams;
+      Object.keys(base.teams).forEach(tid => {
+        merged.teams[tid] = Object.assign(base.teams[tid], merged.teams[tid] || {});
+        merged.teams[tid].roster = Array.isArray(merged.teams[tid].roster) ? merged.teams[tid].roster : [];
+        merged.teams[tid].ir = Array.isArray(merged.teams[tid].ir) ? merged.teams[tid].ir : [];
+        merged.teams[tid].weeklyAdds = merged.teams[tid].weeklyAdds || {};
+      });
+      merged.players = merged.players || base.players;
+      merged.lineups = merged.lineups || {};
+      merged.boxScores = merged.boxScores || {};
+      merged.draft = Object.assign(base.draft, merged.draft || {});
+      merged.draft.picks = Array.isArray(merged.draft.picks) ? merged.draft.picks : [];
+      merged.trades = Array.isArray(merged.trades) ? merged.trades : [];
+      merged.transactions = Array.isArray(merged.transactions) ? merged.transactions : [];
+      return merged;
+    }
+
+    function saveState() {
+      if (!dbRef) return;
+      dbRef.set(state).then(() => {
+        setSyncStatus(true, "Synced");
+      }).catch(err => {
+        setSyncStatus(false, "Sync Err");
+        showToast("Sync error: " + (err.message || err));
+      });
+    }
+
+    function initDatabaseListener() {
+      dbRef = database.ref(LEAGUE_PATH);
+      dbRef.on("value", snap => {
+        const val = snap.val();
+        if (val) {
+          state = normalizeState(val);
+        } else {
+          state = buildDefaultState();
+        }
+        setSyncStatus(true, "Synced");
+        populateViewingTeamSelect();
+        render();
+      }, err => {
+        setSyncStatus(false, "Denied");
+        showToast("DB error: " + (err.message || err));
+      });
+    }
+
+    function populateViewingTeamSelect() {
+      const sel = document.getElementById("viewingTeamSelect");
+      const ids = Object.keys(state.teams);
+      if (!ids.includes(viewingTeamId)) viewingTeamId = ids[0] || "david";
+      sel.innerHTML = ids.map(id => `<option value="${escapeHtml(id)}" ${id === viewingTeamId ? "selected" : ""}>${escapeHtml(state.teams[id].name)}</option>`).join("");
+    }
+
+    function renderWeekSelector() {
+      return `
+        <div class="week-selector">
+          ${WEEKS.map(w => `<button class="week-btn ${w.id === selectedWeek ? "active" : ""}" data-week="${w.id}">${escapeHtml(w.label)}</button>`).join("")}
+        </div>
+      `;
+    }
+
+    function renderScoreboard() {
+      const standings = getStandings();
+      const matchups = getWeekMatchups(selectedWeek);
+      const week = WEEKS.find(w => w.id === selectedWeek);
       return `
         <div class="card">
-          <div class="card-title">Matchups & Live Scores</div>
-          <select class="week-select" onchange="selectedWeek = Number(this.value); renderAll();">
-            ${SEASON_WEEKS.map(w =>
-              `<option value="${w.week}" ${w.week === selectedWeek ? "selected" : ""}>${escapeHtml(w.label)}</option>`
-            ).join("")}
-          </select>
-          <div style="margin-top:10px;">
-            ${matchups.map(m => {
-              const tA = getTeam(m.teamA);
-              const tB = getTeam(m.teamB);
-              const sA = getTeamWeekPoints(tA.id, selectedWeek);
-              const sB = getTeamWeekPoints(tB.id, selectedWeek);
-              const aWin = sA > sB && (sA > 0 || sB > 0);
-              const bWin = sB > sA && (sA > 0 || sB > 0);
-              const seedTagA = m.seedA ? `<span class="pill blue">#${m.seedA}</span> ` : "";
-              const seedTagB = m.seedB ? `<span class="pill blue">#${m.seedB}</span> ` : "";
-              return `
-                <div class="matchup-box">
-                  <div class="small-text muted" style="margin-bottom:6px;">${escapeHtml(m.label)}</div>
-                  <div class="matchup-row">
-                    <div>${seedTagA}<strong>${escapeHtml(tA.name)}</strong> <span class="muted small-text">(${escapeHtml(tA.manager)})</span></div>
-                    <div class="score-num ${aWin ? "winner" : ""}">${sA.toFixed(1)}</div>
-                  </div>
-                  <div class="matchup-row">
-                    <div>${seedTagB}<strong>${escapeHtml(tB.name)}</strong> <span class="muted small-text">(${escapeHtml(tB.manager)})</span></div>
-                    <div class="score-num ${bWin ? "winner" : ""}">${sB.toFixed(1)}</div>
-                  </div>
-                </div>
-              `;
-            }).join("")}
-          </div>
+          <div class="card-title"><span>Week Selector</span><span class="muted">${week.dates[0]} → ${week.dates[3]}</span></div>
+          ${renderWeekSelector()}
         </div>
-
         <div class="card">
-          <div class="card-header">
-            <div class="card-title">Regular Season Standings (W1–W6)</div>
-            <span class="pill blue">Top 4 → W7 Semis</span>
-          </div>
+          <div class="card-title"><span>${escapeHtml(week.label)} Matchups</span></div>
+          ${matchups.map(([a, b], i) => {
+            const label = selectedWeek === 7 ? `Semifinal ${i + 1} (${i === 0 ? "#1 vs #4" : "#2 vs #3"})`
+              : selectedWeek === 8 ? (i === 0 ? "Championship" : "3rd-Place Game")
+              : `Matchup ${i + 1}`;
+            const sa = getTeamWeekScore(a, selectedWeek);
+            const sb = getTeamWeekScore(b, selectedWeek);
+            return `
+              <div class="matchup">
+                <div class="muted" style="margin-bottom:4px;">${label}</div>
+                <div class="matchup-row"><span>${escapeHtml(state.teams[a].name)}</span><span class="matchup-score">${sa.toFixed(1)}</span></div>
+                <div class="matchup-row"><span>${escapeHtml(state.teams[b].name)}</span><span class="matchup-score">${sb.toFixed(1)}</span></div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+        <div class="card">
+          <div class="card-title"><span>Standings (Weeks 1–6)</span></div>
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr>
-                  <th>Seed</th>
-                  <th>Team</th>
-                  <th>W-L</th>
-                  <th>PF</th>
-                  <th>PA</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Seed</th><th>Team</th><th class="num">W-L</th><th class="num">PF</th></tr></thead>
               <tbody>
-                ${standings.map((row, idx) => `
+                ${standings.map((r, i) => `
                   <tr>
-                    <td><strong>#${idx + 1}</strong></td>
-                    <td><strong>${escapeHtml(row.team.name)}</strong> <span class="muted small-text">(${escapeHtml(row.team.manager)})</span></td>
-                    <td>${row.w}-${row.l}${row.ties ? `-${row.ties}` : ""}</td>
-                    <td>${row.pf.toFixed(1)}</td>
-                    <td>${row.pa.toFixed(1)}</td>
+                    <td>#${i + 1}</td>
+                    <td class="player-name">${escapeHtml(r.name)}</td>
+                    <td class="num">${r.w}-${r.l}</td>
+                    <td class="num">${r.pf.toFixed(1)}</td>
                   </tr>
                 `).join("")}
               </tbody>
@@ -1087,90 +711,41 @@
       `;
     }
 
-    // =========================================================================
-    // 9. TAB 2: DAILY LINEUPS
-    // =========================================================================
     function renderLineups() {
-      const team = getTeam(viewingTeamId);
-      const wkObj = SEASON_WEEKS.find(w => w.week === selectedWeek) || SEASON_WEEKS[0];
-      const activePlayers = (team.roster || []).map(getPlayer).filter(Boolean);
-
+      const week = WEEKS.find(w => w.id === selectedWeek);
+      const team = state.teams[viewingTeamId];
+      const activeIds = team.roster || [];
       return `
         <div class="card">
-          <div class="card-title">${escapeHtml(team.name)} — Daily Lineups</div>
-          <div class="small-text muted">1 Guard (G), 1 Wing/Forward (W/F), 1 FLEX per game day.</div>
-          <select class="week-select" onchange="selectedWeek = Number(this.value); renderAll();">
-            ${SEASON_WEEKS.map(w =>
-              `<option value="${w.week}" ${w.week === selectedWeek ? "selected" : ""}>${escapeHtml(w.label)}</option>`
-            ).join("")}
-          </select>
-          ${activePlayers.length === 0 ? `<p class="muted small-text" style="margin-top:8px;">No active players yet. Draft or add free agents first.</p>` : ""}
+          <div class="card-title"><span>Daily Lineups</span><span class="muted">${escapeHtml(team.name)}</span></div>
+          ${renderWeekSelector()}
         </div>
-
-        ${wkObj.days.map(day => {
-          const dayLineup = state.lineups?.[day.id]?.[team.id] || { G: "", WF: "", FLEX: "" };
-          const dayPts = getTeamDayPoints(team.id, day.id);
-          const locked = isDayLocked(day);
-          const pastTip = isPastTipOff(day);
-          const tipDisplay = new Date(day.tipET).toLocaleTimeString("en-US", {
-            hour: "numeric", minute: "2-digit", timeZoneName: "short"
-          });
-
-          const buildSlotOptions = (slotKey) => {
-            const currentVal = dayLineup[slotKey] || "";
-            const otherSelected = new Set(
-              ["G", "WF", "FLEX"]
-                .filter(k => k !== slotKey)
-                .map(k => dayLineup[k])
-                .filter(Boolean)
-            );
-
-            const eligible = activePlayers.filter(p => {
-              if (slotKey === "G" && p.pos !== "G") return false;
-              if (slotKey === "WF" && p.pos !== "W/F") return false;
-              if (otherSelected.has(p.id)) return false;
-              return true;
-            });
-
-            return `
-              <option value="">-- OFF / Empty --</option>
-              ${eligible.map(p =>
-                `<option value="${p.id}" ${p.id === currentVal ? "selected" : ""}>${escapeHtml(p.name)} (${p.pos} • ${escapeHtml(p.club)})</option>`
-              ).join("")}
-            `;
-          };
-
+        ${week.dates.map(date => {
+          const dayBox = state.boxScores?.[date] || {};
+          const dayActive = state.lineups?.[date]?.[viewingTeamId] || activeIds;
+          const total = dayActive.reduce((acc, pid) => acc + scoreLine(dayBox[pid]), 0);
           return `
             <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">${escapeHtml(day.label)}</div>
-                  <div class="small-text muted">Locks at ${escapeHtml(tipDisplay)}</div>
-                </div>
-                <span class="pill green">${dayPts.toFixed(1)} pts</span>
-              </div>
-              ${pastTip && getSettings().autoLockAtTip ? `
-                <div class="lock-banner">
-                  <span>${locked ? "🔒 Locked (First game tipped off)" : "🔓 Commish Override Active (Past Tip-Off)"}</span>
-                </div>
-              ` : ""}
-              <div class="slot-group">
-                <label class="slot-label">Guard (G)</label>
-                <select class="slot-select" ${locked ? "disabled" : ""} onchange="setLineupSlot('${day.id}', '${team.id}', 'G', this.value)">
-                  ${buildSlotOptions("G")}
-                </select>
-              </div>
-              <div class="slot-group">
-                <label class="slot-label">Wing/Forward (W/F)</label>
-                <select class="slot-select" ${locked ? "disabled" : ""} onchange="setLineupSlot('${day.id}', '${team.id}', 'WF', this.value)">
-                  ${buildSlotOptions("WF")}
-                </select>
-              </div>
-              <div class="slot-group">
-                <label class="slot-label">FLEX (G or W/F)</label>
-                <select class="slot-select" ${locked ? "disabled" : ""} onchange="setLineupSlot('${day.id}', '${team.id}', 'FLEX', this.value)">
-                  ${buildSlotOptions("FLEX")}
-                </select>
+              <div class="card-title"><span>${date}</span><span class="pill live">${total.toFixed(1)} pts</span></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Player</th><th class="num">PTS</th><th class="num">REB</th><th class="num">AST</th><th class="num">FPTS</th></tr></thead>
+                  <tbody>
+                    ${activeIds.length === 0 ? `<tr><td colspan="5" class="muted">No active players yet.</td></tr>` : activeIds.map(pid => {
+                      const p = state.players[pid];
+                      const line = dayBox[pid];
+                      return `
+                        <tr>
+                          <td><div class="player-name">${escapeHtml(p?.name || pid)}</div><div class="player-sub">${escapeHtml(p?.club || "")}</div></td>
+                          <td class="num">${line ? line.pts : "-"}</td>
+                          <td class="num">${line ? line.reb : "-"}</td>
+                          <td class="num">${line ? line.ast : "-"}</td>
+                          <td class="num">${line ? scoreLine(line).toFixed(1) : "-"}</td>
+                        </tr>
+                      `;
+                    }).join("")}
+                  </tbody>
+                </table>
               </div>
             </div>
           `;
@@ -1178,412 +753,43 @@
       `;
     }
 
-    function setLineupSlot(dayId, teamId, slotKey, playerId) {
-      const dayObj = ALL_GAME_DAYS.find(d => d.id === dayId);
-      if (dayObj && isDayLocked(dayObj)) {
-        showToast("Lineup is locked because games have already started.");
-        renderAll();
-        return;
-      }
-      if (!state.lineups[dayId]) state.lineups[dayId] = {};
-      if (!state.lineups[dayId][teamId]) state.lineups[dayId][teamId] = { G: "", WF: "", FLEX: "" };
-
-      const current = state.lineups[dayId][teamId];
-      if (playerId) {
-        const p = getPlayer(playerId);
-        if (!p) return;
-        if (slotKey === "G" && p.pos !== "G") {
-          showToast("Only Guards (G) can be placed in the Guard slot.");
-          renderAll();
-          return;
-        }
-        if (slotKey === "WF" && p.pos !== "W/F") {
-          showToast("Only Wing/Forwards (W/F) can be placed in the W/F slot.");
-          renderAll();
-          return;
-        }
-        const duplicateSlot = ["G", "WF", "FLEX"].find(k => k !== slotKey && current[k] === playerId);
-        if (duplicateSlot) {
-          showToast(`${p.name} is already starting in ${duplicateSlot} on this day.`);
-          renderAll();
-          return;
-        }
-      }
-
-      current[slotKey] = playerId;
-      saveState();
-      showToast("Lineup updated.");
-    }
-
-    // =========================================================================
-    // 10. TAB 3: ROSTERS & WAIVERS (Preseason Rank + Season Stats on Free Agents)
-    // =========================================================================
-    function renderRosters() {
-      const cfg = getSettings();
-      const team = getTeam(rosterViewTeamId);
-      const curWk = getCurrentWeekNumber();
-      const addsUsed = getWeeklyAddsUsed(team.id, curWk);
-      const rosteredSet = getRosteredSet();
-      const freeAgents = state.players
-        .filter(p => !rosteredSet.has(p.id))
-        .sort((a, b) => (a.rank || 99) - (b.rank || 99));
-
-      const activePlayers = (team.roster || []).map(getPlayer).filter(Boolean);
-      const irPlayers = (team.ir || []).map(getPlayer).filter(Boolean);
-
-      const renderStatCell = pid => {
-        const t = getPlayerSeasonTotals(pid);
-        return `
-          <div><strong>${t.fpts.toFixed(1)}</strong></div>
-          <div class="small-text muted">${t.pts}p/${t.reb}r/${t.ast}a/${t.stl}s/${t.blk}b/${t.to}to</div>
-        `;
-      };
-
+    function renderRoster() {
+      const team = state.teams[viewingTeamId];
+      const curRanks = computeCurrentRanks();
+      const rows = [...(team.roster || []).map(id => ({ id, slot: "ACT" })), ...(team.ir || []).map(id => ({ id, slot: "IR" }))];
       return `
         <div class="card">
-          <div class="card-header">
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <label class="inline" for="rosterTeamSel">Team:</label>
-              <select id="rosterTeamSel" onchange="rosterViewTeamId = this.value; renderAll();">
-                ${state.teams.map(t =>
-                  `<option value="${t.id}" ${t.id === team.id ? "selected" : ""}>${escapeHtml(t.name)} (${escapeHtml(t.manager)})</option>`
-                ).join("")}
-              </select>
-              <button class="small" onclick="renameTeam('${team.id}')">Edit Name</button>
-            </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <span class="pill blue">${activePlayers.length}/${cfg.activeRosterLimit} Active</span>
-              <span class="pill red">${irPlayers.length}/${cfg.irRosterLimit} IR</span>
-              <span class="pill orange">W${curWk} Adds: ${addsUsed}/${cfg.weeklyAddLimit}</span>
-            </div>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Rnk</th>
-                  <th>Player</th>
-                  <th>Pos</th>
-                  <th>Season</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${activePlayers.length === 0 && irPlayers.length === 0 ? `
-                  <tr><td colspan="5" class="muted">No players rostered yet.</td></tr>
-                ` : ""}
-                ${activePlayers.map(p => `
-                  <tr>
-                    <td>#${p.rank || "-"}</td>
-                    <td><strong>${escapeHtml(p.name)}</strong><div class="small-text muted">${escapeHtml(p.club)}</div></td>
-                    <td><span class="pos-badge ${p.pos === "G" ? "pos-G" : "pos-WF"}">${p.pos}</span></td>
-                    <td>${renderStatCell(p.id)}</td>
-                    <td>
-                      <div style="display:flex; gap:4px; flex-direction:column;">
-                        <button class="small" onclick="moveToIR('${team.id}', '${p.id}')" ${irPlayers.length >= cfg.irRosterLimit ? "disabled" : ""}>To IR</button>
-                        <button class="small danger" onclick="dropPlayer('${team.id}', '${p.id}', false)">Drop</button>
-                      </div>
-                    </td>
-                  </tr>
-                `).join("")}
-                ${irPlayers.map(p => `
-                  <tr style="background: rgba(127, 29, 29, 0.2);">
-                    <td>#${p.rank || "-"}</td>
-                    <td><strong>${escapeHtml(p.name)}</strong> <span class="pos-badge pos-IR">IR</span><div class="small-text muted">${escapeHtml(p.club)}</div></td>
-                    <td><span class="pos-badge ${p.pos === "G" ? "pos-G" : "pos-WF"}">${p.pos}</span></td>
-                    <td>${renderStatCell(p.id)}</td>
-                    <td>
-                      <div style="display:flex; gap:4px; flex-direction:column;">
-                        <button class="small" onclick="activateFromIR('${team.id}', '${p.id}')" ${activePlayers.length >= cfg.activeRosterLimit ? "disabled" : ""}>Activate</button>
-                        <button class="small danger" onclick="dropPlayer('${team.id}', '${p.id}', true)">Drop</button>
-                      </div>
-                    </td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">Free Agents (${freeAgents.length})</div>
-            <span class="small-text muted">Max ${cfg.weeklyAddLimit} adds/wk</span>
+          <div class="card-title">
+            <span>${escapeHtml(team.name)} Roster</span>
+            <span class="muted">${(team.roster || []).length}/${MAX_ACTIVE} ACT · ${(team.ir || []).length}/${MAX_IR} IR</span>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Rnk</th>
-                  <th>Player</th>
-                  <th>Pos</th>
-                  <th>Season</th>
-                  <th>Add</th>
+                  <th>Pre Rnk</th><th>Cur Rnk</th><th>Player</th>
+                  <th class="num">GP</th><th class="num">PTS</th><th class="num">REB</th><th class="num">AST</th>
+                  <th class="num">STL</th><th class="num">BLK</th><th class="num">TO</th><th class="num">Season Pts</th><th></th>
                 </tr>
               </thead>
               <tbody>
-                ${freeAgents.map(p => `
-                  <tr>
-                    <td>#${p.rank || "-"}</td>
-                    <td><strong>${escapeHtml(p.name)}</strong><div class="small-text muted">${escapeHtml(p.club)}</div></td>
-                    <td><span class="pos-badge ${p.pos === "G" ? "pos-G" : "pos-WF"}">${p.pos}</span></td>
-                    <td>${renderStatCell(p.id)}</td>
-                    <td>
-                      <button class="small primary" onclick="addFreeAgent('${team.id}', '${p.id}')">+ Add</button>
-                    </td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title" style="margin-bottom:8px;">Add Player to Pool (Commish)</div>
-          <div class="form-row">
-            <input type="text" id="newPlayerName" placeholder="Player full name" />
-            <select id="newPlayerPos">
-              <option value="G">Guard (G)</option>
-              <option value="W/F">Wing/Forward (W/F)</option>
-            </select>
-            <select id="newPlayerClub">
-              ${UNRIVALED_CLUBS.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("")}
-            </select>
-            <button class="primary" onclick="createPoolPlayer()">Add to Pool</button>
-          </div>
-        </div>
-      `;
-    }
-
-    function renameTeam(teamId) {
-      const team = getTeam(teamId);
-      const next = prompt(`Enter new team name for ${team.manager}:`, team.name);
-      if (!next || !next.trim()) return;
-      const oldName = team.name;
-      team.name = next.trim();
-      logTransaction("RENAME", teamId, `${team.manager} renamed team from "${oldName}" to "${team.name}"`);
-      saveState();
-      showToast("Team name updated.");
-    }
-
-    function addFreeAgent(teamId, playerId) {
-      const cfg = getSettings();
-      const team = getTeam(teamId);
-      const player = getPlayer(playerId);
-      if (!team || !player) return;
-
-      if ((team.roster || []).length >= cfg.activeRosterLimit) {
-        showToast(`Active roster is full (${cfg.activeRosterLimit}/${cfg.activeRosterLimit}). Drop a player or move one to IR first.`);
-        return;
-      }
-
-      const curWk = getCurrentWeekNumber();
-      const used = getWeeklyAddsUsed(teamId, curWk);
-      if (!isCommish && used >= cfg.weeklyAddLimit) {
-        showToast(`${team.name} has reached the ${cfg.weeklyAddLimit}-add limit for Week ${curWk}.`);
-        return;
-      }
-
-      if (getRosteredSet().has(playerId)) {
-        showToast("Player is already on a roster.");
-        return;
-      }
-
-      team.roster.push(playerId);
-      if (!state.weeklyAdds[curWk]) state.weeklyAdds[curWk] = {};
-      state.weeklyAdds[curWk][teamId] = used + 1;
-
-      logTransaction("ADD", teamId, `${team.name} added ${player.name} (${player.pos} • ${player.club})`);
-      saveState();
-      showToast(`Added ${player.name} to ${team.name}.`);
-    }
-
-    function dropPlayer(teamId, playerId, fromIR) {
-      const team = getTeam(teamId);
-      const player = getPlayer(playerId);
-      if (!team || !player) return;
-
-      if (fromIR) {
-        team.ir = (team.ir || []).filter(id => id !== playerId);
-      } else {
-        team.roster = (team.roster || []).filter(id => id !== playerId);
-        ALL_GAME_DAYS.forEach(d => {
-          if (!isPastTipOff(d) && state.lineups?.[d.id]?.[teamId]) {
-            ["G", "WF", "FLEX"].forEach(s => {
-              if (state.lineups[d.id][teamId][s] === playerId) {
-                state.lineups[d.id][teamId][s] = "";
-              }
-            });
-          }
-        });
-      }
-
-      logTransaction("DROP", teamId, `${team.name} dropped ${player.name}${fromIR ? " from IR" : ""}`);
-      saveState();
-      showToast(`Dropped ${player.name}.`);
-    }
-
-    function moveToIR(teamId, playerId) {
-      const cfg = getSettings();
-      const team = getTeam(teamId);
-      const player = getPlayer(playerId);
-      if (!team || !player) return;
-      if ((team.ir || []).length >= cfg.irRosterLimit) {
-        showToast(`IR slot is already occupied (${cfg.irRosterLimit}/${cfg.irRosterLimit}).`);
-        return;
-      }
-      team.roster = (team.roster || []).filter(id => id !== playerId);
-      team.ir = [...(team.ir || []), playerId];
-
-      ALL_GAME_DAYS.forEach(d => {
-        if (!isPastTipOff(d) && state.lineups?.[d.id]?.[teamId]) {
-          ["G", "WF", "FLEX"].forEach(s => {
-            if (state.lineups[d.id][teamId][s] === playerId) {
-              state.lineups[d.id][teamId][s] = "";
-            }
-          });
-        }
-      });
-
-      logTransaction("IR", teamId, `${team.name} moved ${player.name} to IR`);
-      saveState();
-      showToast(`Moved ${player.name} to IR.`);
-    }
-
-    function activateFromIR(teamId, playerId) {
-      const cfg = getSettings();
-      const team = getTeam(teamId);
-      const player = getPlayer(playerId);
-      if (!team || !player) return;
-      if ((team.roster || []).length >= cfg.activeRosterLimit) {
-        showToast(`Active roster is full (${cfg.activeRosterLimit}/${cfg.activeRosterLimit}). Drop an active player first.`);
-        return;
-      }
-      team.ir = (team.ir || []).filter(id => id !== playerId);
-      team.roster = [...(team.roster || []), playerId];
-      logTransaction("IR", teamId, `${team.name} activated ${player.name} from IR`);
-      saveState();
-      showToast(`Activated ${player.name} from IR.`);
-    }
-
-    function createPoolPlayer() {
-      if (!isCommish) {
-        showToast("Unlock Commissioner PIN on Rules & Settings to add players.");
-        return;
-      }
-      const name = document.getElementById("newPlayerName").value.trim();
-      const pos = document.getElementById("newPlayerPos").value;
-      const club = document.getElementById("newPlayerClub").value;
-      if (!name) {
-        showToast("Enter a player name.");
-        return;
-      }
-      const id = "p_custom_" + Date.now();
-      state.players.push({
-        id,
-        name,
-        pos,
-        club,
-        rank: state.players.length + 1
-      });
-      logTransaction("POOL", null, `Commissioner added ${name} (${pos} • ${club}) to player pool`);
-      saveState();
-      showToast(`Added ${name} to player pool.`);
-    }
-
-    // =========================================================================
-    // 11. SNAKE DRAFT MODULE (Nested under Rules & Settings)
-    // =========================================================================
-    function getDraftSlotInfo(pickIndex) {
-      const order = state.draft.order;
-      const round = Math.floor(pickIndex / 4) + 1;
-      const posInRound = pickIndex % 4;
-      const teamId = round % 2 === 1 ? order[posInRound] : order[3 - posInRound];
-      return { pickNum: pickIndex + 1, round, teamId };
-    }
-
-    function renderDraftSection() {
-      const totalPicks = DRAFT_ROUNDS * 4;
-      const picksMade = state.draft.picks.length;
-      const isComplete = picksMade >= totalPicks;
-      const onClock = !isComplete ? getDraftSlotInfo(picksMade) : null;
-      const rosteredSet = getRosteredSet();
-      const available = state.players
-        .filter(p => !rosteredSet.has(p.id))
-        .sort((a, b) => (a.rank || 99) - (b.rank || 99));
-
-      return `
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">9-Round Snake Draft (${picksMade}/${totalPicks})</div>
-              <div class="small-text muted">
-                ${isComplete
-                  ? "Draft complete! 36 drafted, 18 free agents."
-                  : `On Clock: R${onClock.round}, #${onClock.pickNum} — ${escapeHtml(getTeam(onClock.teamId).name)} (${escapeHtml(getTeam(onClock.teamId).manager)})`}
-              </div>
-            </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="primary small" onclick="autoDraftNext()" ${isComplete ? "disabled" : ""}>Auto-Draft Next</button>
-              <button class="small" onclick="undoLastDraftPick()" ${picksMade === 0 || !isCommish ? "disabled" : ""}>Undo</button>
-              <button class="danger small" onclick="resetDraft()" ${!isCommish ? "disabled" : ""}>Reset Draft</button>
-            </div>
-          </div>
-          <div class="small-text muted">
-            R1 Order: ${state.draft.order.map((tid, i) => `${i + 1}. ${escapeHtml(getTeam(tid).manager)}`).join(" → ")} (Snakes)
-          </div>
-        </div>
-
-        ${!isComplete ? `
-          <div class="card">
-            <div class="card-title" style="margin-bottom:8px;">Available Board (${available.length})</div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Rnk</th>
-                    <th>Player</th>
-                    <th>Pos</th>
-                    <th>Draft</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${available.map(p => `
-                    <tr>
-                      <td>#${p.rank}</td>
-                      <td><strong>${escapeHtml(p.name)}</strong><div class="small-text muted">${escapeHtml(p.club)}</div></td>
-                      <td><span class="pos-badge ${p.pos === "G" ? "pos-G" : "pos-WF"}">${p.pos}</span></td>
-                      <td><button class="small primary" onclick="makeDraftPick('${p.id}')">Draft</button></td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        ` : ""}
-
-        <div class="card">
-          <div class="card-title" style="margin-bottom:8px;">Draft Log</div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Pick</th>
-                  <th>Team</th>
-                  <th>Player</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${picksMade === 0 ? `<tr><td colspan="3" class="muted">No picks made yet.</td></tr>` : ""}
-                ${[...state.draft.picks].reverse().map(pk => {
-                  const t = getTeam(pk.teamId);
-                  const p = getPlayer(pk.playerId);
+                ${rows.length === 0 ? `<tr><td colspan="12" class="muted">Roster is empty. Draft or add free agents.</td></tr>` : rows.map(({ id, slot }) => {
+                  const p = state.players[id];
+                  const t = getPlayerSeasonTotals(id);
                   return `
                     <tr>
-                      <td>R${pk.round} #${pk.pickNum}</td>
-                      <td>${escapeHtml(t.manager)}</td>
-                      <td><strong>${escapeHtml(p?.name || pk.playerId)}</strong> (${p?.pos || ""})</td>
+                      <td>#${p.preRank}</td>
+                      <td>${curRanks[id] ? "#" + curRanks[id] : ""}</td>
+                      <td><div class="player-name">${escapeHtml(p.name)} ${slot === "IR" ? '<span class="pill ir">IR</span>' : ""}</div><div class="player-sub">${escapeHtml(p.club)}</div></td>
+                      <td class="num">${t.gp}</td>
+                      <td class="num">${t.pts}</td>
+                      <td class="num">${t.reb}</td>
+                      <td class="num">${t.ast}</td>
+                      <td class="num">${t.stl}</td>
+                      <td class="num">${t.blk}</td>
+                      <td class="num">${t.to}</td>
+                      <td class="num"><strong>${t.fpts.toFixed(1)}</strong></td>
+                      <td><button class="small danger" data-drop="${id}">Drop</button></td>
                     </tr>
                   `;
                 }).join("")}
@@ -1594,258 +800,43 @@
       `;
     }
 
-    function makeDraftPick(playerId) {
-      const totalPicks = DRAFT_ROUNDS * 4;
-      if (state.draft.picks.length >= totalPicks) {
-        showToast("All 9 rounds are complete.");
-        return;
-      }
-      if (getRosteredSet().has(playerId)) {
-        showToast("Player already drafted.");
-        return;
-      }
-      const slot = getDraftSlotInfo(state.draft.picks.length);
-      const team = getTeam(slot.teamId);
-      const player = getPlayer(playerId);
-      if (!team || !player) return;
-
-      team.roster.push(playerId);
-      state.draft.picks.push({
-        pickNum: slot.pickNum,
-        round: slot.round,
-        teamId: team.id,
-        playerId: player.id
-      });
-      if (state.draft.picks.length >= totalPicks) {
-        state.draft.completed = true;
-      }
-
-      logTransaction("DRAFT", team.id, `R${slot.round} #${slot.pickNum}: ${team.name} drafted ${player.name} (${player.pos} • ${player.club})`);
-      saveState();
-      showToast(`${team.manager} drafted ${player.name}!`);
-    }
-
-    function autoDraftNext() {
-      const totalPicks = DRAFT_ROUNDS * 4;
-      if (state.draft.picks.length >= totalPicks) return;
-      const slot = getDraftSlotInfo(state.draft.picks.length);
-      const team = getTeam(slot.teamId);
-      const rosteredSet = getRosteredSet();
-      const available = state.players
-        .filter(p => !rosteredSet.has(p.id))
-        .sort((a, b) => (a.rank || 99) - (b.rank || 99));
-
-      if (available.length === 0) return;
-
-      const currentRoster = (team.roster || []).map(getPlayer).filter(Boolean);
-      const gCount = currentRoster.filter(p => p.pos === "G").length;
-      const wfCount = currentRoster.filter(p => p.pos === "W/F").length;
-
-      let chosen = available.find(p => {
-        if (p.pos === "G" && gCount >= 5) return false;
-        if (p.pos === "W/F" && wfCount >= 5) return false;
-        return true;
-      });
-      if (!chosen) chosen = available[0];
-
-      makeDraftPick(chosen.id);
-    }
-
-    function undoLastDraftPick() {
-      if (!isCommish) {
-        showToast("Unlock Commissioner PIN to undo picks.");
-        return;
-      }
-      const last = state.draft.picks.pop();
-      if (!last) return;
-      const team = getTeam(last.teamId);
-      const player = getPlayer(last.playerId);
-      team.roster = (team.roster || []).filter(id => id !== last.playerId);
-      state.draft.completed = false;
-      logTransaction("DRAFT", team.id, `Commissioner undid Pick #${last.pickNum} (${player?.name || last.playerId})`);
-      saveState();
-      showToast("Undid last draft pick.");
-    }
-
-    function resetDraft() {
-      if (!isCommish) {
-        showToast("Unlock Commissioner PIN to reset the draft.");
-        return;
-      }
-      if (!confirm("Clear all rosters, IR slots, lineups, and draft picks for a fresh draft?")) return;
-      state.teams.forEach(t => { t.roster = []; t.ir = []; });
-      state.draft.picks = [];
-      state.draft.completed = false;
-      state.lineups = {};
-      state.weeklyAdds = {};
-      logTransaction("DRAFT", null, "Commissioner reset all rosters and draft board");
-      saveState();
-      showToast("Draft and rosters cleared.");
-    }
-
-    // =========================================================================
-    // 12. TRADES MODULE (Nested under Rules & Settings)
-    // =========================================================================
-    let tradeTeamA = "t0";
-    let tradeTeamB = "t1";
-
-    function renderTradesSection() {
-      const tA = getTeam(tradeTeamA);
-      const tB = getTeam(tradeTeamB);
-      const rosterA = [...(tA.roster || []), ...(tA.ir || [])].map(getPlayer).filter(Boolean);
-      const rosterB = [...(tB.roster || []), ...(tB.ir || [])].map(getPlayer).filter(Boolean);
+    function renderFreeAgents() {
+      const ownerMap = getOwnerMap();
+      const curRanks = computeCurrentRanks();
+      const addsUsed = state.teams[viewingTeamId]?.weeklyAdds?.[selectedWeek] || 0;
+      const freeList = Object.values(state.players)
+        .filter(p => !ownerMap[p.id])
+        .sort((a, b) => a.preRank - b.preRank);
 
       return `
         <div class="card">
-          <div class="card-title" style="margin-bottom:10px;">Execute Player Trade</div>
-          <div class="grid-2">
-            <div>
-              <label class="slot-label">Team 1</label>
-              <select style="width:100%; margin-bottom:8px;" onchange="tradeTeamA = this.value; renderAll();">
-                ${state.teams.map(t => `<option value="${t.id}" ${t.id === tradeTeamA ? "selected" : ""}>${escapeHtml(t.name)} (${escapeHtml(t.manager)})</option>`).join("")}
-              </select>
-              <label class="slot-label">Player from ${escapeHtml(tA.name)}</label>
-              <select id="tradePlayerA" style="width:100%;">
-                ${rosterA.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${p.pos} • ${escapeHtml(p.club)})</option>`).join("")}
-              </select>
-            </div>
-            <div>
-              <label class="slot-label">Team 2</label>
-              <select style="width:100%; margin-bottom:8px;" onchange="tradeTeamB = this.value; renderAll();">
-                ${state.teams.map(t => `<option value="${t.id}" ${t.id === tradeTeamB ? "selected" : ""}>${escapeHtml(t.name)} (${escapeHtml(t.manager)})</option>`).join("")}
-              </select>
-              <label class="slot-label">Player from ${escapeHtml(tB.name)}</label>
-              <select id="tradePlayerB" style="width:100%;">
-                ${rosterB.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${p.pos} • ${escapeHtml(p.club)})</option>`).join("")}
-              </select>
-            </div>
+          <div class="card-title">
+            <span>Free Agents</span>
+            <span class="muted">Wk ${selectedWeek} Adds: ${addsUsed}/${WEEKLY_ADD_LIMIT}</span>
           </div>
-          <div style="margin-top:12px;">
-            <button class="primary" onclick="executeTrade()">Complete Trade</button>
-          </div>
-        </div>
-      `;
-    }
-
-    function executeTrade() {
-      if (tradeTeamA === tradeTeamB) {
-        showToast("Select two different teams.");
-        return;
-      }
-      const pAId = document.getElementById("tradePlayerA")?.value;
-      const pBId = document.getElementById("tradePlayerB")?.value;
-      if (!pAId || !pBId) {
-        showToast("Both teams must have a player selected.");
-        return;
-      }
-      const tA = getTeam(tradeTeamA);
-      const tB = getTeam(tradeTeamB);
-      const pA = getPlayer(pAId);
-      const pB = getPlayer(pBId);
-
-      tA.roster = (tA.roster || []).filter(id => id !== pAId);
-      tA.ir = (tA.ir || []).filter(id => id !== pAId);
-      tB.roster = (tB.roster || []).filter(id => id !== pBId);
-      tB.ir = (tB.ir || []).filter(id => id !== pBId);
-
-      tA.roster.push(pBId);
-      tB.roster.push(pAId);
-
-      ALL_GAME_DAYS.forEach(d => {
-        if (!isPastTipOff(d) && state.lineups?.[d.id]) {
-          [tA.id, tB.id].forEach(tid => {
-            if (state.lineups[d.id][tid]) {
-              ["G", "WF", "FLEX"].forEach(s => {
-                const v = state.lineups[d.id][tid][s];
-                if (v === pAId || v === pBId) state.lineups[d.id][tid][s] = "";
-              });
-            }
-          });
-        }
-      });
-
-      logTransaction("TRADE", tA.id, `${tA.name} traded ${pA.name} to ${tB.name} for ${pB.name}`);
-      saveState();
-      showToast("Trade completed!");
-    }
-
-    // =========================================================================
-    // 13. TAB 4: BOX SCORES (Bulk Import on Top, Individual Input Below)
-    // =========================================================================
-    function renderBoxScores() {
-      const dayStats = state.boxScores?.[selectedBoxDay] || {};
-      const sortedPlayers = [...state.players].sort((a, b) => a.name.localeCompare(b.name));
-
-      return `
-        <div class="card">
-          <div class="card-title">Game-Day Box Scores</div>
-          <select class="week-select" onchange="selectedBoxDay = this.value; renderAll();">
-            ${SEASON_WEEKS.map(w => `
-              <optgroup label="${escapeHtml(w.label)}">
-                ${w.days.map(d =>
-                  `<option value="${d.id}" ${d.id === selectedBoxDay ? "selected" : ""}>${escapeHtml(d.label)}</option>`
-                ).join("")}
-              </optgroup>
-            `).join("")}
-          </select>
-
-          <div style="margin-top:12px; margin-bottom:14px;">
-            <label class="slot-label">Bulk Box Score Paste (Name, PTS, REB, AST, STL, BLK, TO)</label>
-            <textarea id="bulkBoxText" rows="5" style="width:100%;" placeholder="Napheesa Collier, 24, 11, 4, 2, 2, 1&#10;Paige Bueckers, 21, 5, 7, 3, 0, 2"></textarea>
-            <div style="margin-top:8px;">
-              <button class="primary" onclick="importBulkBoxScores()">Import Bulk Stats</button>
-            </div>
-          </div>
-
-          <hr style="border:0; border-top:1px solid var(--border); margin:12px 0;" />
-
-          <div>
-            <label class="slot-label">Single-Player Box Score Entry</label>
-            <div class="form-row">
-              <select id="boxPlayerSel">
-                ${sortedPlayers.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${escapeHtml(p.club)})</option>`).join("")}
-              </select>
-              <input type="number" id="statPts" placeholder="PTS" min="0" />
-              <input type="number" id="statReb" placeholder="REB" min="0" />
-              <input type="number" id="statAst" placeholder="AST" min="0" />
-              <input type="number" id="statStl" placeholder="STL" min="0" />
-              <input type="number" id="statBlk" placeholder="BLK" min="0" />
-              <input type="number" id="statTo" placeholder="TO" min="0" />
-              <button class="primary" onclick="saveSingleBoxScore()">Save Player Line</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title" style="margin-bottom:8px;">Logged Stats — ${escapeHtml(ALL_GAME_DAYS.find(d => d.id === selectedBoxDay)?.label || selectedBoxDay)}</div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Player</th>
-                  <th>PTS</th>
-                  <th>REB</th>
-                  <th>AST</th>
-                  <th>STL</th>
-                  <th>BLK</th>
-                  <th>TO</th>
-                  <th>FPTS</th>
+                  <th>Pre Rnk</th><th>Cur Rnk</th><th>Player</th>
+                  <th class="num">GP</th><th class="num">PTS</th><th class="num">REB</th><th class="num">AST</th>
+                  <th class="num">Season Pts</th><th></th>
                 </tr>
               </thead>
               <tbody>
-                ${Object.keys(dayStats).length === 0 ? `<tr><td colspan="8" class="muted">No box scores logged for this date yet.</td></tr>` : ""}
-                ${Object.entries(dayStats).map(([pid, st]) => {
-                  const p = getPlayer(pid);
+                ${freeList.map(p => {
+                  const t = getPlayerSeasonTotals(p.id);
                   return `
                     <tr>
-                      <td><strong>${escapeHtml(p?.name || pid)}</strong></td>
-                      <td>${st.pts}</td>
-                      <td>${st.reb}</td>
-                      <td>${st.ast}</td>
-                      <td>${st.stl}</td>
-                      <td>${st.blk}</td>
-                      <td>${st.to}</td>
-                      <td><strong>${calcFantasyPoints(st).toFixed(1)}</strong></td>
+                      <td>#${p.preRank}</td>
+                      <td>${curRanks[p.id] ? "#" + curRanks[p.id] : ""}</td>
+                      <td><div class="player-name">${escapeHtml(p.name)}</div><div class="player-sub">${escapeHtml(p.club)}</div></td>
+                      <td class="num">${t.gp}</td>
+                      <td class="num">${t.pts}</td>
+                      <td class="num">${t.reb}</td>
+                      <td class="num">${t.ast}</td>
+                      <td class="num"><strong>${t.fpts.toFixed(1)}</strong></td>
+                      <td><button class="small primary" data-add="${p.id}">Add</button></td>
                     </tr>
                   `;
                 }).join("")}
@@ -1856,212 +847,287 @@
       `;
     }
 
-    function saveSingleBoxScore() {
-      const pid = document.getElementById("boxPlayerSel").value;
-      const stat = {
-        pts: Number(document.getElementById("statPts").value || 0),
-        reb: Number(document.getElementById("statReb").value || 0),
-        ast: Number(document.getElementById("statAst").value || 0),
-        stl: Number(document.getElementById("statStl").value || 0),
-        blk: Number(document.getElementById("statBlk").value || 0),
-        to:  Number(document.getElementById("statTo").value || 0)
-      };
-      if (!state.boxScores[selectedBoxDay]) state.boxScores[selectedBoxDay] = {};
-      state.boxScores[selectedBoxDay][pid] = stat;
-      saveState();
-      showToast(`Saved ${getPlayer(pid)?.name} (${calcFantasyPoints(stat).toFixed(1)} FPTS).`);
+    function getCurrentDraftSlot() {
+      const order = state.draft.order || ["david", "grace", "erin", "joey"];
+      const pickIndex = state.draft.picks.length;
+      const round = Math.floor(pickIndex / order.length) + 1;
+      const pos = pickIndex % order.length;
+      const teamId = round % 2 === 1 ? order[pos] : order[order.length - 1 - pos];
+      return { round, pick: pickIndex + 1, teamId };
     }
 
-    function importBulkBoxScores() {
-      const raw = document.getElementById("bulkBoxText").value.trim();
-      if (!raw) return;
-      if (!state.boxScores[selectedBoxDay]) state.boxScores[selectedBoxDay] = {};
-      let matched = 0;
-      raw.split("\n").forEach(line => {
-        const parts = line.split(",").map(s => s.trim());
-        if (parts.length < 7) return;
-        const nameLower = parts[0].toLowerCase();
-        const player = state.players.find(p => p.name.toLowerCase() === nameLower);
-        if (player) {
-          state.boxScores[selectedBoxDay][player.id] = {
-            pts: Number(parts[1] || 0),
-            reb: Number(parts[2] || 0),
-            ast: Number(parts[3] || 0),
-            stl: Number(parts[4] || 0),
-            blk: Number(parts[5] || 0),
-            to:  Number(parts[6] || 0)
-          };
-          matched++;
-        }
-      });
-      saveState();
-      showToast(`Imported ${matched} player box score(s).`);
-    }
+    function renderDraftSubTab() {
+      const ownerMap = getOwnerMap();
+      const picks = state.draft.picks || [];
+      const lastPick = picks.length > 0 ? picks[picks.length - 1] : null;
+      const totalPicks = 9 * 4;
+      const inProgress = picks.length < totalPicks;
+      const next = getCurrentDraftSlot();
+      const available = Object.values(state.players)
+        .filter(p => !ownerMap[p.id])
+        .sort((a, b) => a.preRank - b.preRank);
 
-    // =========================================================================
-    // 14. TRANSACTIONS MODULE (Nested under Rules & Settings)
-    // =========================================================================
-    function renderTransactionsSection() {
       return `
         <div class="card">
-          <div class="card-title" style="margin-bottom:8px;">Transaction Log (${state.transactions.length})</div>
-          ${state.transactions.length === 0 ? `<p class="muted small-text">No transactions recorded yet.</p>` : ""}
-          ${state.transactions.map(tx => `
-            <div class="tx-item">
-              <div><span class="pill blue">${escapeHtml(tx.type)}</span> <strong>${escapeHtml(tx.summary)}</strong></div>
-              <div class="tx-meta">${escapeHtml(tx.timestamp)}</div>
+          <div class="card-title"><span>9-Round Snake Draft</span><span class="muted">${picks.length}/${totalPicks} picks</span></div>
+          ${inProgress && lastPick ? `
+            <div class="last-pick">
+              <div><div class="muted">Last Pick</div><strong>#${lastPick.pick} ${escapeHtml(state.teams[lastPick.teamId]?.name || lastPick.teamId)}</strong> — ${escapeHtml(state.players[lastPick.playerId]?.name || lastPick.playerId)}</div>
+              <span class="pill live">Live</span>
+            </div>
+          ` : ""}
+          ${inProgress ? `<p class="muted" style="margin-bottom:8px;">On the clock: <strong>${escapeHtml(state.teams[next.teamId]?.name)}</strong> (Round ${next.round}, Pick #${next.pick})</p>` : `<p class="muted" style="margin-bottom:8px;">Draft complete.</p>`}
+          ${inProgress ? `
+            <div class="row" style="margin-bottom:10px;">
+              <select id="draftPlayerSelect">
+                ${available.map(p => `<option value="${p.id}">#${p.preRank} ${escapeHtml(p.name)} (${escapeHtml(p.club)})</option>`).join("")}
+              </select>
+              <button class="primary" id="makePickBtn">Draft</button>
+            </div>
+          ` : ""}
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Pick</th><th>Team</th><th>Player</th></tr></thead>
+              <tbody>
+                ${picks.length === 0 ? `<tr><td colspan="3" class="muted">No picks yet.</td></tr>` : [...picks].reverse().map(pk => `
+                  <tr><td>#${pk.pick}</td><td>${escapeHtml(state.teams[pk.teamId]?.name)}</td><td>${escapeHtml(state.players[pk.playerId]?.name)}</td></tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTradesSubTab() {
+      const list = state.trades || [];
+      return `
+        <div class="card">
+          <div class="card-title"><span>Trades</span></div>
+          ${list.length === 0 ? `<p class="muted">No trades logged yet.</p>` : list.map(tr => `<div class="matchup"><div class="muted">${escapeHtml(tr.date || "")}</div><div>${escapeHtml(tr.summary || "")}</div></div>`).join("")}
+        </div>
+      `;
+    }
+
+    function renderTransactionsSubTab() {
+      const list = state.transactions || [];
+      return `
+        <div class="card">
+          <div class="card-title"><span>Transactions</span></div>
+          ${list.length === 0 ? `<p class="muted">No transactions logged yet.</p>` : list.slice(0, 40).map(tx => `
+            <div class="matchup">
+              <div class="muted">${escapeHtml(tx.date || "")} · ${escapeHtml(tx.team || "")}</div>
+              <div>${escapeHtml(tx.text || "")}</div>
             </div>
           `).join("")}
         </div>
       `;
     }
 
-    // =========================================================================
-    // 15. TAB 5: RULES & SETTINGS (Sub-tabs: Rules, Draft, Trades, Log)
-    // =========================================================================
-    function renderRules() {
-      const cfg = getSettings();
-      const subNav = `
-        <div class="sub-tabs">
-          <button class="nav-btn ${settingsSubTab === "rules" ? "active" : ""}" onclick="settingsSubTab='rules'; renderAll();">Rules</button>
-          <button class="nav-btn ${settingsSubTab === "draft" ? "active" : ""}" onclick="settingsSubTab='draft'; renderAll();">Snake Draft</button>
-          <button class="nav-btn ${settingsSubTab === "trades" ? "active" : ""}" onclick="settingsSubTab='trades'; renderAll();">Trades</button>
-          <button class="nav-btn ${settingsSubTab === "transactions" ? "active" : ""}" onclick="settingsSubTab='transactions'; renderAll();">Transactions</button>
-        </div>
-      `;
-
-      if (settingsSubTab === "draft") return subNav + renderDraftSection();
-      if (settingsSubTab === "trades") return subNav + renderTradesSection();
-      if (settingsSubTab === "transactions") return subNav + renderTransactionsSection();
-
+    function renderRulesControlsSubTab() {
       return `
-        ${subNav}
         <div class="card">
-          <div class="card-header">
-            <div class="card-title">League Rules & Sync</div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="small" onclick="manualRefresh()">Refresh Sync</button>
-              <button class="small primary" onclick="toggleCommish()">${isCommish ? "Lock Commish" : "Unlock PIN (1234)"}</button>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <tbody>
-                <tr>
-                  <td><strong>Scoring</strong></td>
-                  <td>PTS +${cfg.ptsWeight} • REB +${cfg.rebWeight} • AST +${cfg.astWeight} • STL +${cfg.stlWeight} • BLK +${cfg.blkWeight} • TO ${cfg.toWeight}</td>
-                </tr>
-                <tr>
-                  <td><strong>Lineups</strong></td>
-                  <td>1 Guard (G), 1 Wing/Forward (W/F), 1 FLEX</td>
-                </tr>
-                <tr>
-                  <td><strong>Tip-Off Lock</strong></td>
-                  <td>${cfg.autoLockAtTip ? "Auto-locks at first tip-off (ET); Commish PIN overrides." : "Unlocked"}</td>
-                </tr>
-                <tr>
-                  <td><strong>Roster & Adds</strong></td>
-                  <td>${cfg.activeRosterLimit} Active + ${cfg.irRosterLimit} IR • Max ${cfg.weeklyAddLimit} adds/wk</td>
-                </tr>
-                <tr>
-                  <td><strong>Schedule</strong></td>
-                  <td>W1 (1/8, 1/11) • W2 (1/19, 1/20) • W3 (1/22–1/26) • W4 (1/29–2/1) • W5 (2/5–2/8) • W6 (2/12–2/23) → W7 Semis (2/26–3/1) → W8 Finals (3/5)</td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="card-title"><span>Sync &amp; Account</span></div>
+          <p class="muted" style="margin-bottom:8px;">Signed in as <strong>${escapeHtml(currentUser?.email || "")}</strong></p>
+          <div class="row-wrap">
+            <button id="refreshSyncBtn" class="primary">Refresh Sync</button>
+            <button id="signOutBtn">Sign Out</button>
           </div>
         </div>
 
-        ${isCommish ? `
-          <div class="card">
-            <div class="card-title" style="margin-bottom:8px;">Edit Scoring & Roster Rules</div>
-            <div class="form-row">
-              <div><label class="slot-label">PTS</label><input type="number" step="0.1" id="cfgPts" value="${cfg.ptsWeight}" /></div>
-              <div><label class="slot-label">REB</label><input type="number" step="0.1" id="cfgReb" value="${cfg.rebWeight}" /></div>
-              <div><label class="slot-label">AST</label><input type="number" step="0.1" id="cfgAst" value="${cfg.astWeight}" /></div>
-              <div><label class="slot-label">STL</label><input type="number" step="0.1" id="cfgStl" value="${cfg.stlWeight}" /></div>
-              <div><label class="slot-label">BLK</label><input type="number" step="0.1" id="cfgBlk" value="${cfg.blkWeight}" /></div>
-              <div><label class="slot-label">TO</label><input type="number" step="0.1" id="cfgTo" value="${cfg.toWeight}" /></div>
-            </div>
-            <div class="form-row">
-              <div><label class="slot-label">Active Spots</label><input type="number" min="3" max="15" id="cfgActiveLimit" value="${cfg.activeRosterLimit}" /></div>
-              <div><label class="slot-label">IR Spots</label><input type="number" min="0" max="5" id="cfgIrLimit" value="${cfg.irRosterLimit}" /></div>
-              <div><label class="slot-label">Weekly Adds</label><input type="number" min="1" max="20" id="cfgAddLimit" value="${cfg.weeklyAddLimit}" /></div>
-              <div>
-                <label class="slot-label">Tip-Off Lock</label>
-                <select id="cfgAutoLock">
-                  <option value="true" ${cfg.autoLockAtTip ? "selected" : ""}>Enabled</option>
-                  <option value="false" ${!cfg.autoLockAtTip ? "selected" : ""}>Disabled</option>
-                </select>
-              </div>
-            </div>
-            <button class="primary" onclick="saveRuleSettings()">Save Rules</button>
-          </div>
+        <div class="card">
+          <div class="card-title"><span>Bulk Box Score Importer</span></div>
+          <p class="muted" style="margin-bottom:6px;">Paste comma-separated lines: <code>Player Name, PTS, REB, AST, STL, BLK, TO</code></p>
+          <input id="boxDateInput" type="date" value="${new Date().toISOString().slice(0, 10)}" style="margin-bottom:8px;" />
+          <textarea id="bulkBoxInput" rows="5" placeholder="Breanna Stewart, 24, 9, 4, 2, 1, 2"></textarea>
+          <button id="importBulkBtn" class="primary" style="margin-top:8px;">Import Box Scores</button>
+        </div>
 
-          <div class="card">
-            <div class="card-title" style="margin-bottom:8px;">Commissioner Admin</div>
-            <div class="form-row">
-              <button onclick="changeCommishPin()">Change Commish PIN</button>
-              <button class="danger" onclick="hardResetLeague()">Factory Reset Entire League</button>
+        <div class="card">
+          <div class="card-title"><span>Commish Controls</span><span class="pill">${commishUnlocked ? "Unlocked" : "Locked"}</span></div>
+          ${!commishUnlocked ? `
+            <div class="row">
+              <input id="commishPinInput" type="password" inputmode="numeric" placeholder="PIN (1234)" />
+              <button id="unlockCommishBtn" class="primary">Unlock</button>
             </div>
-          </div>
-        ` : ""}
+          ` : `
+            <div class="row-wrap">
+              <button id="resetDraftBtn" class="danger">Reset Draft</button>
+              <button id="resetLeagueBtn" class="danger">Reset Full League</button>
+            </div>
+          `}
+        </div>
       `;
     }
 
-    function saveRuleSettings() {
-      if (!isCommish) return;
-      state.settings = {
-        ptsWeight: Number(document.getElementById("cfgPts").value),
-        rebWeight: Number(document.getElementById("cfgReb").value),
-        astWeight: Number(document.getElementById("cfgAst").value),
-        stlWeight: Number(document.getElementById("cfgStl").value),
-        blkWeight: Number(document.getElementById("cfgBlk").value),
-        toWeight:  Number(document.getElementById("cfgTo").value),
-        activeRosterLimit: Number(document.getElementById("cfgActiveLimit").value),
-        irRosterLimit: Number(document.getElementById("cfgIrLimit").value),
-        weeklyAddLimit: Number(document.getElementById("cfgAddLimit").value),
-        autoLockAtTip: document.getElementById("cfgAutoLock").value === "true"
-      };
-      logTransaction("RULES", null, "Commissioner updated league scoring/roster settings");
-      saveState();
-      showToast("Rules & settings saved.");
+    function renderSettings() {
+      return `
+        <div class="subtabs">
+          <button class="subtab-btn ${settingsSubTab === "draft" ? "active" : ""}" data-subtab="draft">Draft</button>
+          <button class="subtab-btn ${settingsSubTab === "trades" ? "active" : ""}" data-subtab="trades">Trades</button>
+          <button class="subtab-btn ${settingsSubTab === "transactions" ? "active" : ""}" data-subtab="transactions">Transactions</button>
+          <button class="subtab-btn ${settingsSubTab === "rules" ? "active" : ""}" data-subtab="rules">Rules</button>
+        </div>
+        ${settingsSubTab === "draft" ? renderDraftSubTab()
+          : settingsSubTab === "trades" ? renderTradesSubTab()
+          : settingsSubTab === "transactions" ? renderTransactionsSubTab()
+          : renderRulesControlsSubTab()}
+      `;
     }
 
-    function changeCommishPin() {
-      const next = prompt("Enter new 4-digit Commissioner PIN:", state.commishPin);
-      if (!next || !next.trim()) return;
-      state.commishPin = next.trim();
+    // Preserved as-is per user request
+    function importBulkBoxScores() {
+      const date = document.getElementById("boxDateInput").value;
+      const raw = document.getElementById("bulkBoxInput").value.trim();
+      if (!date || !raw) return showToast("Enter a date and paste box scores.");
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const byName = {};
+      Object.values(state.players).forEach(p => { byName[p.name.toLowerCase()] = p.id; });
+      state.boxScores[date] = state.boxScores[date] || {};
+      let count = 0;
+      for (const line of lines) {
+        const parts = line.split(",").map(s => s.trim());
+        if (parts.length < 7) continue;
+        const pid = byName[parts[0].toLowerCase()];
+        if (!pid) continue;
+        state.boxScores[date][pid] = {
+          pts: Number(parts[1]) || 0,
+          reb: Number(parts[2]) || 0,
+          ast: Number(parts[3]) || 0,
+          stl: Number(parts[4]) || 0,
+          blk: Number(parts[5]) || 0,
+          to: Number(parts[6]) || 0
+        };
+        count++;
+      }
+      if (count === 0) return showToast("No matching player lines found.");
       saveState();
-      showToast("Commissioner PIN updated.");
+      showToast(`Imported ${count} box score lines for ${date}.`);
     }
 
-    function hardResetLeague() {
-      if (!confirm("Reset EVERYTHING (all players, rosters, box scores, transactions, and settings) to v3.3 defaults?")) return;
-      state = buildDefaultState();
-      saveState();
-      showToast("League reset to v3.3 defaults.");
+    function render() {
+      const view = document.getElementById("mainView");
+      if (activeTab === "scoreboard") view.innerHTML = renderScoreboard();
+      else if (activeTab === "lineups") view.innerHTML = renderLineups();
+      else if (activeTab === "roster") view.innerHTML = renderRoster();
+      else if (activeTab === "freeAgents") view.innerHTML = renderFreeAgents();
+      else view.innerHTML = renderSettings();
+      bindEvents();
     }
 
-    // =========================================================================
-    // 16. MAIN RENDER LOOP
-    // =========================================================================
-    function renderAll() {
-      renderHeaderControls();
-      const main = document.getElementById("appMain");
-      try {
-        if (activeTab === "scoreboard") main.innerHTML = renderScoreboard();
-        else if (activeTab === "lineups") main.innerHTML = renderLineups();
-        else if (activeTab === "rosters") main.innerHTML = renderRosters();
-        else if (activeTab === "boxscores") main.innerHTML = renderBoxScores();
-        else if (activeTab === "rules") main.innerHTML = renderRules();
-      } catch (err) {
-        console.error("Render error on tab " + activeTab + ":", err);
-        main.innerHTML = `<div class="card"><div class="card-title">Display Error</div><p class="muted">${escapeHtml(err.message)}</p></div>`;
+    function bindEvents() {
+      document.querySelectorAll("[data-week]").forEach(btn => {
+        btn.onclick = () => { selectedWeek = Number(btn.dataset.week); render(); };
+      });
+      document.querySelectorAll("[data-subtab]").forEach(btn => {
+        btn.onclick = () => { settingsSubTab = btn.dataset.subtab; render(); };
+      });
+      document.querySelectorAll("[data-add]").forEach(btn => {
+        btn.onclick = () => {
+          const pid = btn.dataset.add;
+          const team = state.teams[viewingTeamId];
+          const used = team.weeklyAdds[selectedWeek] || 0;
+          if (used >= WEEKLY_ADD_LIMIT) return showToast(`Weekly add limit (${WEEKLY_ADD_LIMIT}) reached.`);
+          if ((team.roster || []).length >= MAX_ACTIVE) return showToast(`Roster full (${MAX_ACTIVE} active). Drop someone first.`);
+          team.roster.push(pid);
+          team.weeklyAdds[selectedWeek] = used + 1;
+          state.transactions.unshift({ date: new Date().toISOString().slice(0, 10), team: team.name, text: `Added ${state.players[pid].name}` });
+          saveState();
+        };
+      });
+      document.querySelectorAll("[data-drop]").forEach(btn => {
+        btn.onclick = () => {
+          const pid = btn.dataset.drop;
+          const team = state.teams[viewingTeamId];
+          team.roster = (team.roster || []).filter(id => id !== pid);
+          team.ir = (team.ir || []).filter(id => id !== pid);
+          state.transactions.unshift({ date: new Date().toISOString().slice(0, 10), team: team.name, text: `Dropped ${state.players[pid].name}` });
+          saveState();
+        };
+      });
+      const makePickBtn = document.getElementById("makePickBtn");
+      if (makePickBtn) {
+        makePickBtn.onclick = () => {
+          const pid = document.getElementById("draftPlayerSelect").value;
+          const slot = getCurrentDraftSlot();
+          state.draft.picks.push({ pick: slot.pick, round: slot.round, teamId: slot.teamId, playerId: pid });
+          state.teams[slot.teamId].roster.push(pid);
+          state.transactions.unshift({ date: new Date().toISOString().slice(0, 10), team: state.teams[slot.teamId].name, text: `Drafted ${state.players[pid].name} (#${slot.pick})` });
+          saveState();
+        };
+      }
+      const refreshBtn = document.getElementById("refreshSyncBtn");
+      if (refreshBtn) refreshBtn.onclick = () => { initDatabaseListener(); showToast("Sync refreshed."); };
+      const signOutBtn = document.getElementById("signOutBtn");
+      if (signOutBtn) signOutBtn.onclick = () => auth.signOut();
+      const importBtn = document.getElementById("importBulkBtn");
+      if (importBtn) importBtn.onclick = importBulkBoxScores;
+      const unlockBtn = document.getElementById("unlockCommishBtn");
+      if (unlockBtn) {
+        unlockBtn.onclick = () => {
+          if (document.getElementById("commishPinInput").value === COMMISH_PIN) {
+            commishUnlocked = true;
+            render();
+          } else showToast("Incorrect PIN.");
+        };
+      }
+      const resetDraftBtn = document.getElementById("resetDraftBtn");
+      if (resetDraftBtn) {
+        resetDraftBtn.onclick = () => {
+          if (!confirm("Reset draft and clear all rosters?")) return;
+          state.draft.picks = [];
+          Object.values(state.teams).forEach(t => { t.roster = []; t.ir = []; });
+          saveState();
+        };
+      }
+      const resetLeagueBtn = document.getElementById("resetLeagueBtn");
+      if (resetLeagueBtn) {
+        resetLeagueBtn.onclick = () => {
+          if (!confirm("Reset the entire league state?")) return;
+          state = buildDefaultState();
+          saveState();
+        };
       }
     }
 
-    initFirebase();
+    document.getElementById("viewingTeamSelect").onchange = e => {
+      viewingTeamId = e.target.value;
+      localStorage.setItem("unrivaled_viewing_team", viewingTeamId);
+      render();
+    };
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeTab = btn.dataset.tab;
+        if (activeTab === "lineups") selectedWeek = getCurrentWeekId();
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b === btn));
+        render();
+      };
+    });
+
+    // Google Sign-In flow
+    document.getElementById("googleSignInBtn").onclick = () => {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      auth.signInWithPopup(provider).catch(() => {
+        auth.signInWithRedirect(provider).catch(err => {
+          document.getElementById("authError").textContent = err.message || "Sign-in failed.";
+        });
+      });
+    };
+
+    auth.onAuthStateChanged(user => {
+      currentUser = user;
+      const gate = document.getElementById("authGate");
+      const shell = document.getElementById("appShell");
+      if (user) {
+        gate.classList.add("hidden");
+        shell.classList.remove("hidden");
+        initDatabaseListener();
+      } else {
+        shell.classList.add("hidden");
+        gate.classList.remove("hidden");
+      }
+    });
   </script>
 </body>
 </html>
