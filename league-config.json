@@ -1,0 +1,119 @@
+{
+  "leagueName": "Dean Family Unrivaled 3v3",
+  "rules": {
+    "maxActive": 9,
+    "maxIr": 1,
+    "maxWeeklyAdds": 3,
+    "slots": ["G", "W", "F", "UTIL"],
+    "lockLineupsAtTipoff": true
+  },
+  "scoring": {
+    "pts": 1.0,
+    "reb": 1.2,
+    "ast": 1.5,
+    "stl": 3.0,
+    "blk": 3.0,
+    "to": -1.0,
+    "gw": 3.0
+  },
+  "draftOrder": ["joey", "erin", "grace", "david"],
+  "teams": [
+    { "id": "david", "name": "David", "owner": "David", "email": "buckeyedean7@gmail.com" },
+    { "id": "grace", "name": "Grace", "owner": "Grace", "email": "dean.grace53@gmail.com" },
+    { "id": "erin",  "name": "Erin",  "owner": "Erin",  "email": "ekdean117@gmail.com" },
+    { "id": "joey",  "name": "Joey",  "owner": "Joey",  "email": "deanj5a3@gmail.com" }
+  ],
+  "seasonWeeks": [
+    {
+      "week": 1,
+      "label": "Week 1 (1/8 & 1/11) — Regular Season",
+      "type": "regular",
+      "days": [
+        { "id": "2027-01-08", "label": "Fri, Jan 8 (Boston / LA)" },
+        { "id": "2027-01-11", "label": "Mon, Jan 11 (Detroit / SF)" }
+      ]
+    },
+    {
+      "week": 2,
+      "label": "Week 2 (1/19 & 1/20) — Regular Season",
+      "type": "regular",
+      "days": [
+        { "id": "2027-01-19", "label": "Tue, Jan 19 (Miami)" },
+        { "id": "2027-01-20", "label": "Wed, Jan 20 (Miami)" }
+      ]
+    },
+    {
+      "week": 3,
+      "label": "Week 3 (1/22-1/26) — Regular Season",
+      "type": "regular",
+      "days": [
+        { "id": "2027-01-22", "label": "Fri, Jan 22 (Brooklyn)" },
+        { "id": "2027-01-23", "label": "Sat, Jan 23 (Miami)" },
+        { "id": "2027-01-24", "label": "Sun, Jan 24 (Minneapolis)" },
+        { "id": "2027-01-26", "label": "Tue, Jan 26 (Miami)" }
+      ]
+    },
+    {
+      "week": 4,
+      "label": "Week 4 (1/29-2/1) — Regular Season",
+      "type": "regular",
+      "days": [
+        { "id": "2027-01-29", "label": "Fri, Jan 29 (Miami)" },
+        { "id": "2027-01-30", "label": "Sat, Jan 30 (Miami)" },
+        { "id": "2027-01-31", "label": "Sun, Jan 31 (Miami)" },
+        { "id": "2027-02-01", "label": "Mon, Feb 1 (Miami)" }
+      ]
+    },
+    {
+      "week": 5,
+      "label": "Week 5 (2/5-2/8) — Regular Season",
+      "type": "regular",
+      "days": [
+        { "id": "2027-02-05", "label": "Fri, Feb 5 (Miami)" },
+        { "id": "2027-02-06", "label": "Sat, Feb 6 (Miami)" },
+        { "id": "2027-02-07", "label": "Sun, Feb 7 (Miami)" },
+        { "id": "2027-02-08", "label": "Mon, Feb 8 (Miami)" }
+      ]
+    },
+    {
+      "week": 6,
+      "label": "Week 6 (2/12-2/23) — Regular Season",
+      "type": "regular",
+      "days": [
+        { "id": "2027-02-12", "label": "Fri, Feb 12 (Houston)" },
+        { "id": "2027-02-13", "label": "Sat, Feb 13 (Miami)" },
+        { "id": "2027-02-15", "label": "Mon, Feb 15 (Philadelphia)" },
+        { "id": "2027-02-23", "label": "Tue, Feb 23 (Fan Appreciation)" }
+      ]
+    },
+    {
+      "week": 7,
+      "label": "Week 7 (2/26-3/1) — Semifinals",
+      "type": "semifinals",
+      "days": [
+        { "id": "2027-02-26", "label": "Fri, Feb 26 (Semifinals)" },
+        { "id": "2027-02-27", "label": "Sat, Feb 27 (Semifinals)" },
+        { "id": "2027-02-28", "label": "Sun, Feb 28 (Semifinals)" },
+        { "id": "2027-03-01", "label": "Mon, Mar 1 (Semifinals)" }
+      ]
+    },
+    {
+      "week": 8,
+      "label": "Week 8 (3/5) — Championship & 3rd Place",
+      "type": "finals",
+      "days": [
+        { "id": "2027-03-05", "label": "Fri, Mar 5 (305 Day / Finals)" }
+      ]
+    }
+  ],
+  "matchups": {
+    "1": [["david","grace"],["erin","joey"]],
+    "2": [["david","erin"],["grace","joey"]],
+    "3": [["david","joey"],["grace","erin"]],
+    "4": [["david","grace"],["erin","joey"]],
+    "5": [["david","erin"],["grace","joey"]],
+    "6": [["david","joey"],["grace","erin"]],
+    "7": [["david","joey"],["grace","erin"]],
+    "8": [["david","grace"],["erin","joey"]]
+  }
+}
