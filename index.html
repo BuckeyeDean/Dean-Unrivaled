@@ -109,6 +109,7 @@
       font-weight: 600;
     }
     button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.primary {
       background: var(--accent-dark);
       border-color: var(--accent);
@@ -147,7 +148,8 @@
     .muted { color: var(--muted); font-size: 0.78rem; }
     .row { display: flex; gap: 8px; align-items: center; }
     .row-wrap { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .between { justify-content: space-between; }
+    .rule-list { padding-left: 18px; font-size: 0.8rem; color: var(--text); }
+    .rule-list li { margin-bottom: 4px; }
 
     /* Week Selector Constrained Inside Card */
     .week-selector {
@@ -236,15 +238,15 @@
     }
     .last-pick strong { color: #7dd3fc; }
 
-    /* Matchup Card */
-    .matchup {
+    /* Consistent Feed/Matchup Card */
+    .matchup, .feed-card {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 9px 10px;
       margin-bottom: 8px;
     }
-    .matchup:last-child { margin-bottom: 0; }
+    .matchup:last-child, .feed-card:last-child { margin-bottom: 0; }
     .matchup-row {
       display: flex;
       justify-content: space-between;
@@ -252,6 +254,8 @@
       padding: 3px 0;
     }
     .matchup-score { font-weight: 800; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+    .feed-meta { font-size: 0.72rem; color: var(--muted); margin-bottom: 2px; }
+    .feed-text { font-size: 0.82rem; font-weight: 600; }
 
     /* Bottom Navigation */
     .bottom-nav {
@@ -285,25 +289,36 @@
       background: rgba(56, 189, 248, 0.12);
     }
 
-    /* Auth Gate */
-    #authGate {
+    /* Modals & Auth Gate */
+    #authGate, .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: var(--bg);
+      background: rgba(15, 23, 42, 0.92);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 18px;
       z-index: 100;
     }
-    .auth-card {
+    .auth-card, .modal-card {
       width: 100%;
-      max-width: 380px;
+      max-width: 400px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 20px;
-      text-align: center;
+      padding: 18px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .auth-card { text-align: center; }
+    .drop-option {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-align: left;
+      margin-bottom: 6px;
+      padding: 9px 10px;
     }
     .hidden { display: none !important; }
     .toast {
@@ -331,6 +346,18 @@
       <p class="muted" style="margin-bottom:16px;">Sign in with your family Google account to access Season 3.</p>
       <button id="googleSignInBtn" class="primary" style="width:100%; padding:11px;">Sign in with Google</button>
       <p id="authError" class="muted" style="color:#fca5a5; margin-top:10px;"></p>
+    </div>
+  </div>
+
+  <!-- Drop & Add Modal -->
+  <div id="dropModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="card-title">
+        <span>Roster Full — Select Player to Drop</span>
+        <button id="closeDropModalBtn" class="small">Cancel</button>
+      </div>
+      <p id="dropModalSubtitle" class="muted" style="margin-bottom:10px;"></p>
+      <div id="dropModalList"></div>
     </div>
   </div>
 
@@ -368,7 +395,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 
   <script>
-    // Line 345: Firebase configuration (replace apiKey with your actual key)
+    // Line 373: Paste your real Firebase API key here
     const firebaseConfig = {
       apiKey: "AIzaSyCvDNQW0pdB-D0sZf9dYSNbIeCcnM0roOI",
       authDomain: "dean-unrivaled.firebaseapp.com",
@@ -384,6 +411,14 @@
     const WEEKLY_ADD_LIMIT = 3;
     const MAX_ACTIVE = 9;
     const MAX_IR = 1;
+
+    // Team ownership emails
+    const TEAM_EMAILS = {
+      david: "buckeyedean7@gmail.com",
+      grace: "dean.grace53@gmail.com",
+      erin: "ekdean117@gmail.com",
+      joey: "deanj5a3@gmail.com"
+    };
 
     // Official Season 3 8-Week Schedule (Tips off Jan 8, 2027)
     const WEEKS = [
@@ -427,14 +462,14 @@
       const players = {};
       CLUB_PLAYERS_SEED.forEach(([name, club], idx) => {
         const id = "p" + (idx + 1);
-        players[id] = { id, name, club, preRank: idx + 1, stats: {} };
+        players[id] = { id, name, club, preRank: idx + 1 };
       });
       return {
         teams: {
-          david: { id: "david", name: "David", roster: [], ir: [], weeklyAdds: {} },
-          grace: { id: "grace", name: "Grace", roster: [], ir: [], weeklyAdds: {} },
-          erin: { id: "erin", name: "Erin", roster: [], ir: [], weeklyAdds: {} },
-          joey: { id: "joey", name: "Joey", roster: [], ir: [], weeklyAdds: {} }
+          david: { id: "david", name: "David", email: TEAM_EMAILS.david, roster: [], ir: [], weeklyAdds: {} },
+          grace: { id: "grace", name: "Grace", email: TEAM_EMAILS.grace, roster: [], ir: [], weeklyAdds: {} },
+          erin: { id: "erin", name: "Erin", email: TEAM_EMAILS.erin, roster: [], ir: [], weeklyAdds: {} },
+          joey: { id: "joey", name: "Joey", email: TEAM_EMAILS.joey, roster: [], ir: [], weeklyAdds: {} }
         },
         players,
         lineups: {},
@@ -454,6 +489,7 @@
     let commishUnlocked = false;
     let dbRef = null;
     let currentUser = null;
+    let pendingAddPlayerId = null;
 
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
@@ -464,7 +500,7 @@
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
+      window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
     }
 
     function setSyncStatus(synced, text) {
@@ -472,6 +508,17 @@
       const label = document.getElementById("syncText");
       badge.classList.toggle("offline", !synced);
       label.textContent = text || (synced ? "Synced" : "Offline");
+    }
+
+    function getUserTeamId() {
+      const email = (currentUser?.email || "").toLowerCase();
+      return Object.keys(TEAM_EMAILS).find(tid => TEAM_EMAILS[tid].toLowerCase() === email) || null;
+    }
+
+    function canEditTeam(teamId) {
+      if (commishUnlocked) return true;
+      const myTeam = getUserTeamId();
+      return myTeam !== null && myTeam === teamId;
     }
 
     function getCurrentWeekId() {
@@ -530,7 +577,7 @@
     function computeCurrentRanks() {
       const hasAnyStats = getAllBoxDates().some(d => Object.keys(state.boxScores[d] || {}).length > 0);
       const ranks = {};
-      if (!hasAnyStats) return ranks; // Cur Rnk blank before season starts
+      if (!hasAnyStats) return ranks;
       const list = Object.values(state.players || {}).map(p => ({
         id: p.id,
         preRank: Number(p.preRank) || 999,
@@ -550,14 +597,18 @@
       return map;
     }
 
+    function getDayActiveIds(date, teamId) {
+      const saved = state.lineups?.[date]?.[teamId];
+      if (Array.isArray(saved)) return saved;
+      return state.teams[teamId]?.roster || [];
+    }
+
     function getTeamWeekScore(teamId, weekId) {
       const week = WEEKS.find(w => w.id === weekId);
-      if (!week) return 0;
-      const team = state.teams[teamId];
-      if (!team) return 0;
+      if (!week || !state.teams[teamId]) return 0;
       let total = 0;
       for (const d of week.dates) {
-        const activeIds = state.lineups?.[d]?.[teamId] || team.roster || [];
+        const activeIds = getDayActiveIds(d, teamId);
         const dayBox = state.boxScores?.[d] || {};
         for (const pid of activeIds) {
           if (dayBox[pid]) total += scoreLine(dayBox[pid]);
@@ -572,8 +623,8 @@
       }));
       const byId = Object.fromEntries(rows.map(r => [r.id, r]));
       for (let wk = 1; wk <= 6; wk++) {
-        const pairs = REG_MATCHUPS[wk] || [];
-        for (const [a, b] of pairs) {
+        for (const [a, b] of (REG_MATCHUPS[wk] || [])) {
+          if (!byId[a] || !byId[b]) continue;
           const sa = getTeamWeekScore(a, wk);
           const sb = getTeamWeekScore(b, wk);
           byId[a].pf = +(byId[a].pf + sa).toFixed(1);
@@ -589,8 +640,8 @@
     function getWeekMatchups(weekId) {
       if (weekId <= 6) return REG_MATCHUPS[weekId] || [];
       const st = getStandings();
+      if (st.length < 4) return [];
       if (weekId === 7) return [[st[0].id, st[3].id], [st[1].id, st[2].id]];
-      // Week 8 Championship & 3rd Place
       const s1a = getTeamWeekScore(st[0].id, 7), s1b = getTeamWeekScore(st[3].id, 7);
       const w1 = s1a >= s1b ? st[0].id : st[3].id;
       const l1 = s1a >= s1b ? st[3].id : st[0].id;
@@ -602,22 +653,27 @@
 
     function normalizeState(raw) {
       const base = buildDefaultState();
-      if (!raw) return base;
+      if (!raw || typeof raw !== "object") return base;
       const merged = Object.assign(base, raw);
-      merged.teams = merged.teams || base.teams;
+      merged.teams = raw.teams && typeof raw.teams === "object" ? raw.teams : base.teams;
       Object.keys(base.teams).forEach(tid => {
-        merged.teams[tid] = Object.assign(base.teams[tid], merged.teams[tid] || {});
-        merged.teams[tid].roster = Array.isArray(merged.teams[tid].roster) ? merged.teams[tid].roster : [];
-        merged.teams[tid].ir = Array.isArray(merged.teams[tid].ir) ? merged.teams[tid].ir : [];
-        merged.teams[tid].weeklyAdds = merged.teams[tid].weeklyAdds || {};
+        const src = merged.teams[tid] || {};
+        merged.teams[tid] = {
+          id: tid,
+          name: src.name || base.teams[tid].name,
+          email: TEAM_EMAILS[tid],
+          roster: Array.isArray(src.roster) ? src.roster : [],
+          ir: Array.isArray(src.ir) ? src.ir : [],
+          weeklyAdds: src.weeklyAdds && typeof src.weeklyAdds === "object" ? src.weeklyAdds : {}
+        };
       });
-      merged.players = merged.players || base.players;
-      merged.lineups = merged.lineups || {};
-      merged.boxScores = merged.boxScores || {};
-      merged.draft = Object.assign(base.draft, merged.draft || {});
+      merged.players = raw.players && typeof raw.players === "object" ? raw.players : base.players;
+      merged.lineups = raw.lineups && typeof raw.lineups === "object" ? raw.lineups : {};
+      merged.boxScores = raw.boxScores && typeof raw.boxScores === "object" ? raw.boxScores : {};
+      merged.draft = Object.assign(base.draft, raw.draft || {});
       merged.draft.picks = Array.isArray(merged.draft.picks) ? merged.draft.picks : [];
-      merged.trades = Array.isArray(merged.trades) ? merged.trades : [];
-      merged.transactions = Array.isArray(merged.transactions) ? merged.transactions : [];
+      merged.trades = Array.isArray(raw.trades) ? raw.trades.filter(Boolean) : [];
+      merged.transactions = Array.isArray(raw.transactions) ? raw.transactions.filter(Boolean) : [];
       return merged;
     }
 
@@ -634,12 +690,7 @@
     function initDatabaseListener() {
       dbRef = database.ref(LEAGUE_PATH);
       dbRef.on("value", snap => {
-        const val = snap.val();
-        if (val) {
-          state = normalizeState(val);
-        } else {
-          state = buildDefaultState();
-        }
+        state = normalizeState(snap.val());
         setSyncStatus(true, "Synced");
         populateViewingTeamSelect();
         render();
@@ -652,8 +703,11 @@
     function populateViewingTeamSelect() {
       const sel = document.getElementById("viewingTeamSelect");
       const ids = Object.keys(state.teams);
-      if (!ids.includes(viewingTeamId)) viewingTeamId = ids[0] || "david";
-      sel.innerHTML = ids.map(id => `<option value="${escapeHtml(id)}" ${id === viewingTeamId ? "selected" : ""}>${escapeHtml(state.teams[id].name)}</option>`).join("");
+      if (!ids.includes(viewingTeamId)) viewingTeamId = getUserTeamId() || ids[0] || "david";
+      sel.innerHTML = ids.map(id => {
+        const tag = id === getUserTeamId() ? " (You)" : "";
+        return `<option value="${escapeHtml(id)}" ${id === viewingTeamId ? "selected" : ""}>${escapeHtml(state.teams[id].name)}${tag}</option>`;
+      }).join("");
     }
 
     function renderWeekSelector() {
@@ -714,32 +768,52 @@
     function renderLineups() {
       const week = WEEKS.find(w => w.id === selectedWeek);
       const team = state.teams[viewingTeamId];
-      const activeIds = team.roster || [];
+      const rosterIds = team.roster || [];
+      const editable = canEditTeam(viewingTeamId);
+
       return `
         <div class="card">
-          <div class="card-title"><span>Daily Lineups</span><span class="muted">${escapeHtml(team.name)}</span></div>
+          <div class="card-title">
+            <span>Daily Lineups</span>
+            <span class="muted">${escapeHtml(team.name)} ${editable ? "· Editable" : "· View Only"}</span>
+          </div>
           ${renderWeekSelector()}
         </div>
         ${week.dates.map(date => {
           const dayBox = state.boxScores?.[date] || {};
-          const dayActive = state.lineups?.[date]?.[viewingTeamId] || activeIds;
+          const dayActive = getDayActiveIds(date, viewingTeamId);
           const total = dayActive.reduce((acc, pid) => acc + scoreLine(dayBox[pid]), 0);
           return `
             <div class="card">
-              <div class="card-title"><span>${date}</span><span class="pill live">${total.toFixed(1)} pts</span></div>
+              <div class="card-title"><span>${date}</span><span class="pill live">${dayActive.length}/${MAX_ACTIVE} Active · ${total.toFixed(1)} pts</span></div>
               <div class="table-wrap">
                 <table>
-                  <thead><tr><th>Player</th><th class="num">PTS</th><th class="num">REB</th><th class="num">AST</th><th class="num">FPTS</th></tr></thead>
+                  <thead>
+                    <tr>
+                      <th>Slot</th><th>Player</th>
+                      <th class="num">PTS</th><th class="num">REB</th><th class="num">AST</th>
+                      <th class="num">STL</th><th class="num">BLK</th><th class="num">TO</th><th class="num">Fan Pts</th>
+                    </tr>
+                  </thead>
                   <tbody>
-                    ${activeIds.length === 0 ? `<tr><td colspan="5" class="muted">No active players yet.</td></tr>` : activeIds.map(pid => {
+                    ${rosterIds.length === 0 ? `<tr><td colspan="9" class="muted">No active players yet.</td></tr>` : rosterIds.map(pid => {
                       const p = state.players[pid];
                       const line = dayBox[pid];
+                      const isActive = dayActive.includes(pid);
                       return `
                         <tr>
+                          <td>
+                            <button class="small ${isActive ? "success" : ""}" data-toggle-lineup="${date}|${pid}" ${editable ? "" : "disabled"}>
+                              ${isActive ? "ACT" : "BN"}
+                            </button>
+                          </td>
                           <td><div class="player-name">${escapeHtml(p?.name || pid)}</div><div class="player-sub">${escapeHtml(p?.club || "")}</div></td>
                           <td class="num">${line ? line.pts : "-"}</td>
                           <td class="num">${line ? line.reb : "-"}</td>
                           <td class="num">${line ? line.ast : "-"}</td>
+                          <td class="num">${line ? line.stl : "-"}</td>
+                          <td class="num">${line ? line.blk : "-"}</td>
+                          <td class="num">${line ? line.to : "-"}</td>
                           <td class="num">${line ? scoreLine(line).toFixed(1) : "-"}</td>
                         </tr>
                       `;
@@ -756,11 +830,12 @@
     function renderRoster() {
       const team = state.teams[viewingTeamId];
       const curRanks = computeCurrentRanks();
+      const editable = canEditTeam(viewingTeamId);
       const rows = [...(team.roster || []).map(id => ({ id, slot: "ACT" })), ...(team.ir || []).map(id => ({ id, slot: "IR" }))];
       return `
         <div class="card">
           <div class="card-title">
-            <span>${escapeHtml(team.name)} Roster</span>
+            <span>${escapeHtml(team.name)} Roster ${editable ? "" : '<span class="muted">(View Only)</span>'}</span>
             <span class="muted">${(team.roster || []).length}/${MAX_ACTIVE} ACT · ${(team.ir || []).length}/${MAX_IR} IR</span>
           </div>
           <div class="table-wrap">
@@ -769,12 +844,12 @@
                 <tr>
                   <th>Pre Rnk</th><th>Cur Rnk</th><th>Player</th>
                   <th class="num">GP</th><th class="num">PTS</th><th class="num">REB</th><th class="num">AST</th>
-                  <th class="num">STL</th><th class="num">BLK</th><th class="num">TO</th><th class="num">Season Pts</th><th></th>
+                  <th class="num">STL</th><th class="num">BLK</th><th class="num">TO</th><th class="num">Fan Pts</th><th></th>
                 </tr>
               </thead>
               <tbody>
                 ${rows.length === 0 ? `<tr><td colspan="12" class="muted">Roster is empty. Draft or add free agents.</td></tr>` : rows.map(({ id, slot }) => {
-                  const p = state.players[id];
+                  const p = state.players[id] || { name: id, club: "", preRank: "-" };
                   const t = getPlayerSeasonTotals(id);
                   return `
                     <tr>
@@ -789,7 +864,7 @@
                       <td class="num">${t.blk}</td>
                       <td class="num">${t.to}</td>
                       <td class="num"><strong>${t.fpts.toFixed(1)}</strong></td>
-                      <td><button class="small danger" data-drop="${id}">Drop</button></td>
+                      <td><button class="small danger" data-drop="${id}" ${editable ? "" : "disabled"}>Drop</button></td>
                     </tr>
                   `;
                 }).join("")}
@@ -803,10 +878,11 @@
     function renderFreeAgents() {
       const ownerMap = getOwnerMap();
       const curRanks = computeCurrentRanks();
+      const editable = canEditTeam(viewingTeamId);
       const addsUsed = state.teams[viewingTeamId]?.weeklyAdds?.[selectedWeek] || 0;
       const freeList = Object.values(state.players)
         .filter(p => !ownerMap[p.id])
-        .sort((a, b) => a.preRank - b.preRank);
+        .sort((a, b) => (Number(a.preRank) || 999) - (Number(b.preRank) || 999));
 
       return `
         <div class="card">
@@ -820,7 +896,7 @@
                 <tr>
                   <th>Pre Rnk</th><th>Cur Rnk</th><th>Player</th>
                   <th class="num">GP</th><th class="num">PTS</th><th class="num">REB</th><th class="num">AST</th>
-                  <th class="num">Season Pts</th><th></th>
+                  <th class="num">STL</th><th class="num">BLK</th><th class="num">TO</th><th class="num">Fan Pts</th><th></th>
                 </tr>
               </thead>
               <tbody>
@@ -828,15 +904,18 @@
                   const t = getPlayerSeasonTotals(p.id);
                   return `
                     <tr>
-                      <td>#${p.preRank}</td>
+                      <td>#${p.preRank || "-"}</td>
                       <td>${curRanks[p.id] ? "#" + curRanks[p.id] : ""}</td>
                       <td><div class="player-name">${escapeHtml(p.name)}</div><div class="player-sub">${escapeHtml(p.club)}</div></td>
                       <td class="num">${t.gp}</td>
                       <td class="num">${t.pts}</td>
                       <td class="num">${t.reb}</td>
                       <td class="num">${t.ast}</td>
+                      <td class="num">${t.stl}</td>
+                      <td class="num">${t.blk}</td>
+                      <td class="num">${t.to}</td>
                       <td class="num"><strong>${t.fpts.toFixed(1)}</strong></td>
-                      <td><button class="small primary" data-add="${p.id}">Add</button></td>
+                      <td><button class="small primary" data-add="${p.id}" ${editable ? "" : "disabled"}>Add</button></td>
                     </tr>
                   `;
                 }).join("")}
@@ -845,6 +924,50 @@
           </div>
         </div>
       `;
+    }
+
+    function openDropModal(addPlayerId) {
+      pendingAddPlayerId = addPlayerId;
+      const team = state.teams[viewingTeamId];
+      const addP = state.players[addPlayerId];
+      document.getElementById("dropModalSubtitle").textContent = `Choose a player from ${team.name} to drop in order to add ${addP?.name || addPlayerId}:`;
+      const listEl = document.getElementById("dropModalList");
+      listEl.innerHTML = (team.roster || []).map(pid => {
+        const p = state.players[pid];
+        const t = getPlayerSeasonTotals(pid);
+        return `
+          <button class="drop-option" data-confirm-drop="${pid}">
+            <span><strong>${escapeHtml(p?.name || pid)}</strong> <span class="muted">(${escapeHtml(p?.club || "")})</span></span>
+            <span class="muted">${t.fpts.toFixed(1)} Fan Pts</span>
+          </button>
+        `;
+      }).join("");
+      document.getElementById("dropModal").classList.remove("hidden");
+      listEl.querySelectorAll("[data-confirm-drop]").forEach(btn => {
+        btn.onclick = () => executeAddDrop(pendingAddPlayerId, btn.dataset.confirmDrop);
+      });
+    }
+
+    function closeDropModal() {
+      pendingAddPlayerId = null;
+      document.getElementById("dropModal").classList.add("hidden");
+    }
+
+    function executeAddDrop(addPid, dropPid) {
+      const team = state.teams[viewingTeamId];
+      const used = team.weeklyAdds[selectedWeek] || 0;
+      if (used >= WEEKLY_ADD_LIMIT) return showToast(`Weekly add limit (${WEEKLY_ADD_LIMIT}) reached.`);
+      team.roster = (team.roster || []).filter(id => id !== dropPid);
+      team.roster.push(addPid);
+      team.weeklyAdds[selectedWeek] = used + 1;
+      state.transactions.unshift({
+        date: new Date().toISOString().slice(0, 10),
+        team: team.name,
+        text: `Added ${state.players[addPid]?.name || addPid} / Dropped ${state.players[dropPid]?.name || dropPid}`
+      });
+      closeDropModal();
+      saveState();
+      showToast("Drop & Add complete.");
     }
 
     function getCurrentDraftSlot() {
@@ -858,14 +981,15 @@
 
     function renderDraftSubTab() {
       const ownerMap = getOwnerMap();
-      const picks = state.draft.picks || [];
+      const picks = (state.draft.picks || []).filter(pk => pk && pk.playerId);
       const lastPick = picks.length > 0 ? picks[picks.length - 1] : null;
       const totalPicks = 9 * 4;
       const inProgress = picks.length < totalPicks;
       const next = getCurrentDraftSlot();
+      const canDraftNow = canEditTeam(next.teamId);
       const available = Object.values(state.players)
         .filter(p => !ownerMap[p.id])
-        .sort((a, b) => a.preRank - b.preRank);
+        .sort((a, b) => (Number(a.preRank) || 999) - (Number(b.preRank) || 999));
 
       return `
         <div class="card">
@@ -882,15 +1006,19 @@
               <select id="draftPlayerSelect">
                 ${available.map(p => `<option value="${p.id}">#${p.preRank} ${escapeHtml(p.name)} (${escapeHtml(p.club)})</option>`).join("")}
               </select>
-              <button class="primary" id="makePickBtn">Draft</button>
+              <button class="primary" id="makePickBtn" ${canDraftNow ? "" : "disabled"}>Draft</button>
             </div>
           ` : ""}
           <div class="table-wrap">
             <table>
               <thead><tr><th>Pick</th><th>Team</th><th>Player</th></tr></thead>
               <tbody>
-                ${picks.length === 0 ? `<tr><td colspan="3" class="muted">No picks yet.</td></tr>` : [...picks].reverse().map(pk => `
-                  <tr><td>#${pk.pick}</td><td>${escapeHtml(state.teams[pk.teamId]?.name)}</td><td>${escapeHtml(state.players[pk.playerId]?.name)}</td></tr>
+                ${picks.length === 0 ? `<tr><td colspan="3" class="muted">No picks yet.</td></tr>` : [...picks].reverse().map((pk, idx) => `
+                  <tr>
+                    <td>#${pk.pick || (picks.length - idx)}</td>
+                    <td>${escapeHtml(state.teams[pk.teamId]?.name || pk.teamId)}</td>
+                    <td>${escapeHtml(state.players[pk.playerId]?.name || pk.playerId)}</td>
+                  </tr>
                 `).join("")}
               </tbody>
             </table>
@@ -900,24 +1028,29 @@
     }
 
     function renderTradesSubTab() {
-      const list = state.trades || [];
+      const list = (state.trades || []).filter(tr => tr && (tr.summary || tr.text));
       return `
         <div class="card">
           <div class="card-title"><span>Trades</span></div>
-          ${list.length === 0 ? `<p class="muted">No trades logged yet.</p>` : list.map(tr => `<div class="matchup"><div class="muted">${escapeHtml(tr.date || "")}</div><div>${escapeHtml(tr.summary || "")}</div></div>`).join("")}
+          ${list.length === 0 ? `<p class="muted">No trades logged yet.</p>` : list.map(tr => `
+            <div class="feed-card">
+              <div class="feed-meta">${escapeHtml(tr.date || "")}</div>
+              <div class="feed-text">${escapeHtml(tr.summary || tr.text || "")}</div>
+            </div>
+          `).join("")}
         </div>
       `;
     }
 
     function renderTransactionsSubTab() {
-      const list = state.transactions || [];
+      const list = (state.transactions || []).filter(tx => tx && (tx.text || tx.summary));
       return `
         <div class="card">
           <div class="card-title"><span>Transactions</span></div>
           ${list.length === 0 ? `<p class="muted">No transactions logged yet.</p>` : list.slice(0, 40).map(tx => `
-            <div class="matchup">
-              <div class="muted">${escapeHtml(tx.date || "")} · ${escapeHtml(tx.team || "")}</div>
-              <div>${escapeHtml(tx.text || "")}</div>
+            <div class="feed-card">
+              <div class="feed-meta">${escapeHtml(tx.date || "")}${tx.team ? " · " + escapeHtml(tx.team) : ""}</div>
+              <div class="feed-text">${escapeHtml(tx.text || tx.summary || "")}</div>
             </div>
           `).join("")}
         </div>
@@ -926,6 +1059,18 @@
 
     function renderRulesControlsSubTab() {
       return `
+        <div class="card">
+          <div class="card-title"><span>Season 3 League Rules</span></div>
+          <ul class="rule-list">
+            <li><strong>Teams:</strong> 4-team family league (David, Grace, Erin, Joey). Each team is tied to its owner's Google email; you can view all teams and edit your own.</li>
+            <li><strong>Schedule:</strong> 8 weeks total (Weeks 1–6 regular season, Week 7 Semifinals #1 vs #4 &amp; #2 vs #3, Week 8 Championship &amp; 3rd Place).</li>
+            <li><strong>Rosters:</strong> 9 active players + 1 IR slot per team.</li>
+            <li><strong>Transactions:</strong> Maximum of 3 free agent adds per week. Adding while full prompts a single Drop &amp; Add move.</li>
+            <li><strong>Scoring (Fan Pts):</strong> PTS <strong>1.0</strong> · REB <strong>1.2</strong> · AST <strong>1.5</strong> · STL <strong>3.0</strong> · BLK <strong>3.0</strong> · TO <strong>-1.0</strong>.</li>
+            <li><strong>Standings Tiebreaker:</strong> Win-Loss record, then total Points For (PF).</li>
+          </ul>
+        </div>
+
         <div class="card">
           <div class="card-title"><span>Sync &amp; Account</span></div>
           <p class="muted" style="margin-bottom:8px;">Signed in as <strong>${escapeHtml(currentUser?.email || "")}</strong></p>
@@ -945,6 +1090,7 @@
 
         <div class="card">
           <div class="card-title"><span>Commish Controls</span><span class="pill">${commishUnlocked ? "Unlocked" : "Locked"}</span></div>
+          <p class="muted" style="margin-bottom:8px;">Unlocking Commish Mode lets you edit any team's lineup/roster, undo resets, and manage the draft.</p>
           ${!commishUnlocked ? `
             <div class="row">
               <input id="commishPinInput" type="password" inputmode="numeric" placeholder="PIN (1234)" />
@@ -975,7 +1121,6 @@
       `;
     }
 
-    // Preserved as-is per user request
     function importBulkBoxScores() {
       const date = document.getElementById("boxDateInput").value;
       const raw = document.getElementById("bulkBoxInput").value.trim();
@@ -1022,13 +1167,33 @@
       document.querySelectorAll("[data-subtab]").forEach(btn => {
         btn.onclick = () => { settingsSubTab = btn.dataset.subtab; render(); };
       });
+      document.querySelectorAll("[data-toggle-lineup]").forEach(btn => {
+        btn.onclick = () => {
+          if (!canEditTeam(viewingTeamId)) return;
+          const [date, pid] = btn.dataset.toggleLineup.split("|");
+          state.lineups[date] = state.lineups[date] || {};
+          let current = [...getDayActiveIds(date, viewingTeamId)];
+          if (current.includes(pid)) {
+            current = current.filter(id => id !== pid);
+          } else {
+            if (current.length >= MAX_ACTIVE) return showToast(`Max ${MAX_ACTIVE} active players.`);
+            current.push(pid);
+          }
+          state.lineups[date][viewingTeamId] = current;
+          saveState();
+        };
+      });
       document.querySelectorAll("[data-add]").forEach(btn => {
         btn.onclick = () => {
+          if (!canEditTeam(viewingTeamId)) return;
           const pid = btn.dataset.add;
           const team = state.teams[viewingTeamId];
           const used = team.weeklyAdds[selectedWeek] || 0;
           if (used >= WEEKLY_ADD_LIMIT) return showToast(`Weekly add limit (${WEEKLY_ADD_LIMIT}) reached.`);
-          if ((team.roster || []).length >= MAX_ACTIVE) return showToast(`Roster full (${MAX_ACTIVE} active). Drop someone first.`);
+          if ((team.roster || []).length >= MAX_ACTIVE) {
+            openDropModal(pid);
+            return;
+          }
           team.roster.push(pid);
           team.weeklyAdds[selectedWeek] = used + 1;
           state.transactions.unshift({ date: new Date().toISOString().slice(0, 10), team: team.name, text: `Added ${state.players[pid].name}` });
@@ -1037,6 +1202,7 @@
       });
       document.querySelectorAll("[data-drop]").forEach(btn => {
         btn.onclick = () => {
+          if (!canEditTeam(viewingTeamId)) return;
           const pid = btn.dataset.drop;
           const team = state.teams[viewingTeamId];
           team.roster = (team.roster || []).filter(id => id !== pid);
@@ -1050,6 +1216,7 @@
         makePickBtn.onclick = () => {
           const pid = document.getElementById("draftPlayerSelect").value;
           const slot = getCurrentDraftSlot();
+          if (!canEditTeam(slot.teamId)) return showToast("Not your pick.");
           state.draft.picks.push({ pick: slot.pick, round: slot.round, teamId: slot.teamId, playerId: pid });
           state.teams[slot.teamId].roster.push(pid);
           state.transactions.unshift({ date: new Date().toISOString().slice(0, 10), team: state.teams[slot.teamId].name, text: `Drafted ${state.players[pid].name} (#${slot.pick})` });
@@ -1083,12 +1250,15 @@
       const resetLeagueBtn = document.getElementById("resetLeagueBtn");
       if (resetLeagueBtn) {
         resetLeagueBtn.onclick = () => {
-          if (!confirm("Reset the entire league state?")) return;
+          if (!confirm("Reset the entire league state to clean Season 3 data?")) return;
           state = buildDefaultState();
           saveState();
+          showToast("League reset to clean Season 3.");
         };
       }
     }
+
+    document.getElementById("closeDropModalBtn").onclick = closeDropModal;
 
     document.getElementById("viewingTeamSelect").onchange = e => {
       viewingTeamId = e.target.value;
@@ -1105,7 +1275,6 @@
       };
     });
 
-    // Google Sign-In flow
     document.getElementById("googleSignInBtn").onclick = () => {
       const provider = new firebase.auth.GoogleAuthProvider();
       auth.signInWithPopup(provider).catch(() => {
@@ -1120,6 +1289,8 @@
       const gate = document.getElementById("authGate");
       const shell = document.getElementById("appShell");
       if (user) {
+        const myTeam = getUserTeamId();
+        if (myTeam) viewingTeamId = myTeam;
         gate.classList.add("hidden");
         shell.classList.remove("hidden");
         initDatabaseListener();
