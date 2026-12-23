@@ -1324,7 +1324,7 @@ document.getElementById("btnConfirmDropAdd").addEventListener("click", () => {
   team.roster = team.roster.filter(x => x !== dropId);
   team.roster.push(pendingAddPlayerId);
   team.weeklyAdds[activeWeek] = used + 1;
-  logTx(`${team.name} dropped ${state.players[dropId].name} and dropped ${state.players[pendingAddPlayerId].name} (FA).`);
+  logTx(`${team.name} dropped ${state.players[dropId].name} and added ${state.players[pendingAddPlayerId].name} (FA).`);
   pendingAddPlayerId = null;
   document.getElementById("dropAddModal").classList.add("hidden");
   saveState();
