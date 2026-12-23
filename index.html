@@ -798,7 +798,7 @@ function renderAll() {
     <li><strong>Lineup Lock:</strong> All games on a given day lock at that day's first game tip-off; Commish Mode can override any date or toggle manual locks.</li>
     <li><strong>Scoring:</strong> PTS ${sc.pts}, REB ${sc.reb}, AST ${sc.ast}, STL ${sc.stl}, BLK ${sc.blk}, TO ${sc.to}, GW <strong>${sc.gw}</strong>.</li>
     <li><strong>Draft Order:</strong> ${cfg.draftOrder.map(id => (state.teams[id] && state.teams[id].name) || id).join(" → ")} (Snake, max ${cfg.rules.maxActive * cfg.teams.length} total picks).</li>
-    <li><strong>Tiebreakers:</strong> GW → Stocks (STL+BLK) → AST → REB → PTS → Grace, Erin, Joey, David.</li>
+    <li><strong>Tiebreakers:</strong> GW → Stocks (STL+BLK) → AST → REB → PTS.</li>
   `;
 
   populateTeamSelects();
