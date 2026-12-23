@@ -11,3 +11,22 @@
 - **Trades & Transactions:** Directional wording (`[Team] receives [Player(s)]`); draft picks excluded from Transactions.
 - **Scoreboard Playoffs:** Week 7 shows `#1 Seed vs #4 Seed` and `#2 Seed vs #3 Seed`; Week 8 shows `Semi 1 Winner vs Semi 2 Winner` and `Semi 1 Loser vs Semi 2 Loser`.
 - **Modals:** Custom in-app modals for Drop confirmation and Full League Reset (no browser `confirm()`).
+## UI & Transaction Copy Updates
+- **IR Activation Transaction Log:** Format as `<Team> Activates <Player> from IR`.
+- **Free Agents Header:** Remove the `Immediate add to ...` prefix; keep `Current Week <N> add limit: <Used>/<Max>`.
+- **Lineup Lock Rule:** All games on a given day lock at that day's first game tip-off.
+## Box Scores Tab Controls & Import Behavior
+- **Controls:** Retain the `Game Date` picker for batch stat imports (`state.stats[dateStr]`) alongside a separate `Week` selector (`1`–`6`) and **Calculate Week Wins** button for finalizing regular-season W/L records (`state.weekResults`).
+- **Batch Import & Retry:** Full-day box scores are pasted in one batch. Successfully matched players are removed from the input box; unmatched or malformed lines remain for immediate correction and re-import (leaving the box blank when all lines succeed).
+- **Name Matching:** Strip accents/diacritics and ignore case when matching player names (e.g., `Marine Johannes` matches `Marine Johannès`; `Temi Fagbenle` matches `Temi Fágbénlé`).
+- **Date Validation:** Validate `dateStr` against scheduled season game dates and warn/confirm or block off-day dates before importing.
+## Week Finalization, Standings & Tiebreakers
+- **Standings W/L Finalization:** Regular-season W/L records are derived exclusively from finalized entries in `state.weekResults` (never automatically from live/partial scores). Points For (`PF`) and Points Against (`PA`) continue updating live from `getTeamWeekScore`.
+- **Calculate Week Wins Action:** Validates that every scheduled day in the selected week has stats in `state.stats`, resolves ties using the 6-step tiebreaker, saves the result to `state.weekResults`, and overwrites the prior result if re-run after a stat correction.
+- **Matchup Tiebreaker Order:** Tied matchups resolve in strict order:
+  1. Most `GW` (game-winning shots)
+  2. Most Stocks (`STL + BLK`)
+  3. Most `AST`
+  4. Most `REB`
+  5. Most `PTS`
+  6. Owner priority: `Grace` → `Erin` → `Joey` → `David`
