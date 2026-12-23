@@ -8,7 +8,7 @@
 - **Draft:** Snake draft order: **Joey, Erin, Grace, David**. Hard cap of 36 picks (9 per team).
 - **Lineups:** 4 slots (`G`, `W`, `F`, `UTIL`), multi-position eligible (`W/F`, etc.), `Saved` and `Carry-over` badges, IR players blocked from lineups, per-day lock + Commish override.
 - **Roster Tab:** Shows `Pre` and `Rnk` (`—` when GP = 0), no owner parentheses next to team names, **Edit name** button opens a modal with **Save** and **Cancel**.
-- **Trades & Transactions:** Directional wording (`[Team] receives [Player(s)]`); draft picks excluded from Transactions.
+- **Trades & Transactions:** Directional wording (`[Team] receives [Player(s)]`); draft picks excluded from Transactions; Free Agent adds/drop-adds use added.
 - **Scoreboard Playoffs:** Week 7 shows `#1 Seed vs #4 Seed` and `#2 Seed vs #3 Seed`; Week 8 shows `Semi 1 Winner vs Semi 2 Winner` and `Semi 1 Loser vs Semi 2 Loser`.
 - **Modals:** Custom in-app modals for Drop confirmation and Full League Reset (no browser `confirm()`).
 ## UI & Transaction Copy Updates
@@ -29,4 +29,4 @@
   3. Most `AST`
   4. Most `REB`
   5. Most `PTS`
-  6. Owner priority: `Grace` → `Erin` → `Joey` → `David`
+  6. Owner priority: `Grace` → `Erin` → `Joey` → `David` *(enforced in code; hidden from the Rules tab display)*
