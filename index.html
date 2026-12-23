@@ -143,15 +143,17 @@
   <section id="tab-roster" class="tab-panel hidden">
     <div class="card">
       <div class="between">
-        <div>
-          <h2 id="rosterTitle">Roster</h2>
-          <div class="muted" id="rosterCounts"></div>
-        </div>
-        <div class="row">
-          <select id="rosterTeamSelect"></select>
-          <button id="btnOpenEditName" class="sm secondary">Edit name</button>
-        </div>
-      </div>
+  <div>
+    <div class="row" style="gap:8px;">
+      <h2 id="rosterTitle" style="margin:0;">Roster</h2>
+      <button id="btnOpenEditName" class="sm secondary">Edit name</button>
+    </div>
+    <div class="muted" id="rosterCounts"></div>
+  </div>
+  <div class="row">
+    <select id="rosterTeamSelect"></select>
+  </div>
+</div>
     </div>
     <div class="card">
       <div class="table-wrap">
@@ -218,7 +220,7 @@
       <div class="card">
         <div class="between">
           <h2>League Rules & Info</h2>
-          <span class="pill pos" id="rulesVersionBadge">v4.3</span>
+          <span class="pill pos" id="rulesVersionBadge">v4.4</span>
         </div>
         <ul id="rulesList" style="margin:8px 0; padding-left:18px; font-size:0.84rem; line-height:1.55;"></ul>
         <div class="muted" id="configSourceNote"></div>
@@ -386,7 +388,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 
 <script>
-const APP_VERSION = "v4.3";
+const APP_VERSION = "v4.4";
 const LEAGUE_PATH = "leagues/dean-unrivaled-s3";
 const COMMISH_PIN = "1234";
 const OWNER_TIEBREAK_ORDER = ["grace", "erin", "joey", "david"];
@@ -1112,7 +1114,7 @@ function handleAddFA(teamId, pid) {
   }
   team.roster.push(pid);
   team.weeklyAdds[activeWeek] = used + 1;
-  logTx(`${team.name} receives ${state.players[pid].name} (FA).`);
+  logTx(`${team.name} added ${state.players[pid].name} (FA).`);
   saveState();
   showToast(`Added ${state.players[pid].name}`);
 }
@@ -1322,7 +1324,7 @@ document.getElementById("btnConfirmDropAdd").addEventListener("click", () => {
   team.roster = team.roster.filter(x => x !== dropId);
   team.roster.push(pendingAddPlayerId);
   team.weeklyAdds[activeWeek] = used + 1;
-  logTx(`${team.name} dropped ${state.players[dropId].name} and receives ${state.players[pendingAddPlayerId].name} (FA).`);
+  logTx(`${team.name} dropped ${state.players[dropId].name} and dropped ${state.players[pendingAddPlayerId].name} (FA).`);
   pendingAddPlayerId = null;
   document.getElementById("dropAddModal").classList.add("hidden");
   saveState();
