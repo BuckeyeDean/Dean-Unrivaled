@@ -297,7 +297,7 @@
       <div class="card">
         <h2>Bulk Box Score Importer</h2>
         <p class="muted" style="margin:4px 0 8px 0;">
-          No Commish PIN required. Paste one line per player: <code>Player Name, PTS, REB, AST, STL, BLK, TO[, GW]</code>
+          No Commish PIN required. Paste one line per player: <code>Player Name, PTS, REB, AST, STL, BLK, TO[, GW]</code>. Matched lines clear; unmatched lines stay.
         </p>
         <div class="row" style="margin-bottom:8px;">
           <label class="muted">Game Date:</label>
@@ -308,6 +308,25 @@
           <button id="btnImportBox">Import Box Scores</button>
           <span class="muted" id="boxImportStatus"></span>
         </div>
+      </div>
+
+      <div class="card">
+        <h2>Finalize Regular-Season Week</h2>
+        <p class="muted" style="margin:4px 0 8px 0;">
+          Standings W/L only update from finalized weeks. All scheduled days in the week must have box score stats.
+        </p>
+        <div class="row">
+          <select id="calcWeekSelect">
+            <option value="1">Week 1 (1/8 & 1/11)</option>
+            <option value="2">Week 2 (1/19 & 1/20)</option>
+            <option value="3">Week 3 (1/22–1/26)</option>
+            <option value="4">Week 4 (1/29–2/1)</option>
+            <option value="5">Week 5 (2/5–2/8)</option>
+            <option value="6">Week 6 (2/12–2/23)</option>
+          </select>
+          <button id="btnCalcWeekWins" class="success">Calculate Week Wins</button>
+        </div>
+        <div class="muted" id="calcWeekStatus" style="margin-top:8px;"></div>
       </div>
     </div>
   </section>
@@ -370,6 +389,7 @@
 const APP_VERSION = "v4.2";
 const LEAGUE_PATH = "leagues/dean-unrivaled-s3";
 const COMMISH_PIN = "1234";
+const OWNER_TIEBREAK_ORDER = ["grace", "erin", "joey", "david"];
 
 const firebaseConfig = {
   apiKey: "AIzaSyCvDNQW0pdB-D0sZf9dYSNbIeCcnM0roOI",
@@ -477,6 +497,13 @@ let currentTab = "scoreboard", currentSubTab = "rules";
 let viewingTeamId = "david", selectedWeek = 1, pendingAddPlayerId = null, pendingConfirmFn = null;
 let state = buildDefaultState();
 
+function normalizeName(str) {
+  return String(str || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
 function posTokens(posStr) { return String(posStr || "").split("/").map(s => s.trim()).filter(Boolean); }
 function playerEligibleForSlot(player, slot) { return !player || slot === "UTIL" || posTokens(player.pos).includes(slot); }
 function getAllDates() { return cfg.seasonWeeks.flatMap(w => (w.days || []).map(d => d.id)).sort(); }
@@ -487,7 +514,10 @@ function buildDefaultState() {
   cfg.teams.forEach(t => { teams[t.id] = { id: t.id, name: t.name, owner: t.owner, email: t.email, roster: [], ir: [], weeklyAdds: {} }; });
   const players = {};
   getPlayerSeedList().forEach(p => { players[p.id] = { ...p }; });
-  return { version: APP_VERSION, teams, players, stats: {}, lineups: {}, lockedDates: {}, transactions: [], trades: [], draft: [], matchups: cfg.matchups };
+  return {
+    version: APP_VERSION, teams, players, stats: {}, lineups: {}, lockedDates: {},
+    transactions: [], trades: [], draft: [], matchups: cfg.matchups, weekResults: {}
+  };
 }
 
 function normalizeState(raw) {
@@ -512,9 +542,7 @@ function normalizeState(raw) {
   getPlayerSeedList().forEach(p => {
     const cur = s.players[p.id];
     if (!cur) s.players[p.id] = { ...p };
-    else {
-      s.players[p.id] = { ...cur, name: p.name, club: p.club, pos: p.pos, preRank: p.preRank ?? cur.preRank };
-    }
+    else s.players[p.id] = { ...cur, name: p.name, club: p.club, pos: p.pos, preRank: p.preRank ?? cur.preRank };
   });
   s.stats = s.stats || {};
   s.lineups = s.lineups || {};
@@ -523,6 +551,7 @@ function normalizeState(raw) {
   s.trades = Array.isArray(s.trades) ? s.trades : [];
   s.draft = Array.isArray(s.draft) ? s.draft : [];
   s.matchups = s.matchups || cfg.matchups;
+  s.weekResults = s.weekResults || {};
   return s;
 }
 
@@ -580,9 +609,10 @@ function showToast(msg) {
   window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
 }
 
-function openConfirmModal(title, message, onOk) {
+function openConfirmModal(title, message, onOk, okLabel = "Confirm") {
   document.getElementById("confirmTitle").textContent = title;
   document.getElementById("confirmMessage").textContent = message;
+  document.getElementById("btnConfirmOk").textContent = okLabel;
   pendingConfirmFn = onOk;
   document.getElementById("confirmModal").classList.remove("hidden");
 }
@@ -687,6 +717,57 @@ function getTeamWeekScore(weekNum, teamId) {
   return +(wk.days || []).reduce((acc, d) => acc + getTeamDayScore(d.id, teamId), 0).toFixed(1);
 }
 
+function getTeamWeekTieStats(weekNum, teamId) {
+  const wk = cfg.seasonWeeks.find(w => w.week === Number(weekNum));
+  const out = { gw: 0, stocks: 0, ast: 0, reb: 0, pts: 0 };
+  if (!wk) return out;
+  (wk.days || []).forEach(d => {
+    const slots = getDayLineupSlots(d.id, teamId);
+    const dayStats = state.stats[d.id] || {};
+    cfg.rules.slots.forEach(slot => {
+      const pid = slots[slot];
+      const st = pid && dayStats[pid];
+      if (!st) return;
+      out.gw += Number(st.gw) || 0;
+      out.stocks += (Number(st.stl) || 0) + (Number(st.blk) || 0);
+      out.ast += Number(st.ast) || 0;
+      out.reb += Number(st.reb) || 0;
+      out.pts += Number(st.pts) || 0;
+    });
+  });
+  return out;
+}
+
+function resolveMatchupWinner(weekNum, teamA, teamB) {
+  const scoreA = getTeamWeekScore(weekNum, teamA);
+  const scoreB = getTeamWeekScore(weekNum, teamB);
+  if (scoreA !== scoreB) {
+    return scoreA > scoreB ? { winner: teamA, loser: teamB, reason: "FPts" } : { winner: teamB, loser: teamA, reason: "FPts" };
+  }
+  const tA = getTeamWeekTieStats(weekNum, teamA);
+  const tB = getTeamWeekTieStats(weekNum, teamB);
+  const checks = [
+    ["GW", tA.gw, tB.gw],
+    ["Stocks", tA.stocks, tB.stocks],
+    ["AST", tA.ast, tB.ast],
+    ["REB", tA.reb, tB.reb],
+    ["PTS", tA.pts, tB.pts]
+  ];
+  for (const [label, aVal, bVal] of checks) {
+    if (aVal !== bVal) {
+      return aVal > bVal
+        ? { winner: teamA, loser: teamB, reason: `Tie: ${label}` }
+        : { winner: teamB, loser: teamA, reason: `Tie: ${label}` };
+    }
+  }
+  const idxA = OWNER_TIEBREAK_ORDER.indexOf(teamA);
+  const idxB = OWNER_TIEBREAK_ORDER.indexOf(teamB);
+  const aFirst = (idxA === -1 ? 99 : idxA) <= (idxB === -1 ? 99 : idxB);
+  return aFirst
+    ? { winner: teamA, loser: teamB, reason: "Tie: Owner priority" }
+    : { winner: teamB, loser: teamA, reason: "Tie: Owner priority" };
+}
+
 function updateAuthUI() {
   const status = document.getElementById("authStatus");
   const btn = document.getElementById("btnAuth");
@@ -712,9 +793,10 @@ function renderAll() {
     <li><strong>Season:</strong> ${cfg.seasonWeeks.length} weeks (Weeks 1–6 Regular Season, Week 7 Semifinals, Week 8 Finals).</li>
     <li><strong>Roster Limits:</strong> ${cfg.rules.maxActive} Active + ${cfg.rules.maxIr} IR · Max ${cfg.rules.maxWeeklyAdds} FA adds/week.</li>
     <li><strong>Daily Starting Lineups:</strong> 4 slots (<strong>G</strong>, <strong>W</strong>, <strong>F</strong>, <strong>UTIL</strong>). Multi-position players can fill any listed position. Unset days carry over from the previous day (IR/dropped excluded).</li>
-    <li><strong>Lineup Lock:</strong> Past dates lock automatically at tip-off; Commish Mode can override any date or toggle manual locks.</li>
+    <li><strong>Lineup Lock:</strong> All games on a given day lock at that day's first game tip-off; Commish Mode can override any date or toggle manual locks.</li>
     <li><strong>Scoring:</strong> PTS ${sc.pts}, REB ${sc.reb}, AST ${sc.ast}, STL ${sc.stl}, BLK ${sc.blk}, TO ${sc.to}, GW <strong>${sc.gw}</strong>.</li>
     <li><strong>Draft Order:</strong> ${cfg.draftOrder.map(id => (state.teams[id] && state.teams[id].name) || id).join(" → ")} (Snake, max ${cfg.rules.maxActive * cfg.teams.length} total picks).</li>
+    <li><strong>Tiebreakers:</strong> GW → Stocks (STL+BLK) → AST → REB → PTS → Grace, Erin, Joey, David.</li>
   `;
 
   populateTeamSelects();
@@ -727,6 +809,7 @@ function renderAll() {
   renderTrades();
   renderTransactions();
   renderDraft();
+  renderCalcWeekStatus();
   renderCommishUI();
 }
 
@@ -754,13 +837,20 @@ function renderStandings() {
   const rows = cfg.teams.map(t => {
     let w = 0, l = 0, pf = 0, pa = 0;
     for (let wk = 1; wk <= 6; wk++) {
-      (state.matchups[String(wk)] || state.matchups[wk] || []).forEach(([a, b]) => {
+      const pairs = state.matchups[String(wk)] || state.matchups[wk] || [];
+      pairs.forEach(([a, b]) => {
         if (a !== t.id && b !== t.id) return;
         const sa = getTeamWeekScore(wk, a), sb = getTeamWeekScore(wk, b);
         const my = a === t.id ? sa : sb, opp = a === t.id ? sb : sa;
         pf += my; pa += opp;
-        if (sa > 0 || sb > 0) { if (my > opp) w++; else if (opp > my) l++; }
       });
+      const finalized = state.weekResults && state.weekResults[String(wk)];
+      if (Array.isArray(finalized)) {
+        finalized.forEach(res => {
+          if (res.winner === t.id) w++;
+          else if (res.loser === t.id) l++;
+        });
+      }
     }
     return { id: t.id, name: state.teams[t.id].name, owner: t.owner, w, l, pf: +pf.toFixed(1), pa: +pa.toFixed(1) };
   }).sort((a, b) => (b.w - a.w) || (b.pf - a.pf));
@@ -797,13 +887,20 @@ function renderMatchups() {
   }
 
   const pairs = state.matchups[String(wkNum)] || state.matchups[wkNum] || [];
-  el.innerHTML = pairs.map(([a, b]) => `
-    <div class="between" style="padding:8px 0; border-bottom:1px solid var(--border);">
-      <span><strong>${state.teams[a].name}</strong></span>
-      <span class="pill">${getTeamWeekScore(wkNum, a).toFixed(1)} — ${getTeamWeekScore(wkNum, b).toFixed(1)}</span>
-      <span><strong>${state.teams[b].name}</strong></span>
-    </div>
-  `).join("");
+  const finalized = (state.weekResults && state.weekResults[String(wkNum)]) || [];
+  el.innerHTML = pairs.map(([a, b]) => {
+    const matchRes = finalized.find(r => (r.winner === a && r.loser === b) || (r.winner === b && r.loser === a));
+    const badgeText = matchRes
+      ? `${getTeamWeekScore(wkNum, a).toFixed(1)} — ${getTeamWeekScore(wkNum, b).toFixed(1)} (${state.teams[matchRes.winner].name} W)`
+      : `${getTeamWeekScore(wkNum, a).toFixed(1)} — ${getTeamWeekScore(wkNum, b).toFixed(1)}`;
+    return `
+      <div class="between" style="padding:8px 0; border-bottom:1px solid var(--border);">
+        <span><strong>${state.teams[a].name}</strong></span>
+        <span class="pill ${matchRes ? "ok" : ""}">${badgeText}</span>
+        <span><strong>${state.teams[b].name}</strong></span>
+      </div>
+    `;
+  }).join("");
 }
 
 function renderLineups() {
@@ -938,7 +1035,7 @@ function toggleIR(teamId, pid, currentlyIR) {
     if (team.roster.length >= cfg.rules.maxActive) return showToast(`Active roster full (${cfg.rules.maxActive}).`);
     team.ir = team.ir.filter(x => x !== pid);
     team.roster.push(pid);
-    logTx(`${team.name} receives ${pName} (activated from IR).`);
+    logTx(`${team.name} Activates ${pName} from IR.`);
   } else {
     if (team.ir.length >= cfg.rules.maxIr) return showToast(`IR full (${cfg.rules.maxIr}).`);
     team.roster = team.roster.filter(x => x !== pid);
@@ -969,19 +1066,19 @@ function renderFreeAgents() {
   const owned = getOwnedPlayerIds();
   const ranks = getSeasonRanksMap();
   const posFilter = document.getElementById("faPosFilter").value;
-  const q = document.getElementById("faSearch").value.trim().toLowerCase();
+  const q = normalizeName(document.getElementById("faSearch").value);
   const targetTeamId = getOwnerTeamId() || viewingTeamId;
   const targetTeam = state.teams[targetTeamId];
   const editable = canEditTeam(targetTeamId);
   const activeWeek = Number(cfg.currentWeek || 1);
   const addsUsed = (targetTeam.weeklyAdds && targetTeam.weeklyAdds[activeWeek]) || 0;
 
-  document.getElementById("faAddsInfo").textContent = `Immediate add to ${targetTeam.name} · Current Week ${activeWeek} add limit: ${addsUsed}/${cfg.rules.maxWeeklyAdds}`;
+  document.getElementById("faAddsInfo").textContent = `Current Week ${activeWeek} add limit: ${addsUsed}/${cfg.rules.maxWeeklyAdds}`;
 
   const list = Object.values(state.players)
     .filter(p => !owned.has(p.id))
     .filter(p => posFilter === "ALL" || posTokens(p.pos).includes(posFilter))
-    .filter(p => !q || p.name.toLowerCase().includes(q) || (p.club || "").toLowerCase().includes(q))
+    .filter(p => !q || normalizeName(p.name).includes(q) || normalizeName(p.club).includes(q))
     .sort((a, b) => (a.preRank || 999) - (b.preRank || 999));
 
   document.getElementById("faBody").innerHTML = list.map(p => {
@@ -1141,6 +1238,19 @@ function renderDraft() {
     : `<div class="muted">No picks recorded yet.</div>`;
 }
 
+function renderCalcWeekStatus() {
+  const wkNum = Number(document.getElementById("calcWeekSelect")?.value || 1);
+  const results = state.weekResults && state.weekResults[String(wkNum)];
+  const el = document.getElementById("calcWeekStatus");
+  if (!el) return;
+  if (!Array.isArray(results) || !results.length) {
+    el.textContent = `Week ${wkNum} is not finalized yet.`;
+    return;
+  }
+  const summary = results.map(r => `${state.teams[r.winner]?.name || r.winner} def. ${state.teams[r.loser]?.name || r.loser} (${r.reason})`).join(" · ");
+  el.textContent = `Week ${wkNum} finalized: ${summary}`;
+}
+
 function renderCommishUI() {
   document.getElementById("commishBadge").textContent = commishUnlocked ? "Unlocked" : "Locked";
   document.getElementById("commishBadge").className = `pill ${commishUnlocked ? "ok" : "warn"}`;
@@ -1173,6 +1283,7 @@ document.getElementById("weekSelect").addEventListener("change", e => { selected
 document.getElementById("lineupWeekSelect").addEventListener("change", e => { selectedWeek = Number(e.target.value); renderAll(); });
 document.getElementById("lineupTeamSelect").addEventListener("change", e => { viewingTeamId = e.target.value; renderLineups(); });
 document.getElementById("rosterTeamSelect").addEventListener("change", e => { viewingTeamId = e.target.value; renderRoster(); });
+document.getElementById("calcWeekSelect").addEventListener("change", renderCalcWeekStatus);
 document.getElementById("faPosFilter").addEventListener("change", renderFreeAgents);
 document.getElementById("faSearch").addEventListener("input", renderFreeAgents);
 document.getElementById("tradeFromTeam").addEventListener("change", renderTrades);
@@ -1273,27 +1384,71 @@ document.getElementById("btnResetLeague").addEventListener("click", () => {
   });
 });
 
-document.getElementById("btnImportBox").addEventListener("click", () => {
-  const dateStr = document.getElementById("boxDateInput").value;
-  const raw = document.getElementById("boxCsvInput").value.trim();
-  if (!dateStr || !raw) return showToast("Enter a date and paste CSV lines.");
+function executeBoxImport(dateStr, raw) {
   if (!state.stats[dateStr]) state.stats[dateStr] = {};
   const byName = {};
-  Object.values(state.players).forEach(p => { byName[p.name.toLowerCase()] = p; });
-  let count = 0;
+  Object.values(state.players).forEach(p => { byName[normalizeName(p.name)] = p; });
+
+  let importedCount = 0;
+  const remainingLines = [];
   raw.split(/\r?\n/).forEach(line => {
+    const trimmed = line.trim();
+    if (!trimmed) return;
     const parts = line.split(",").map(s => s.trim());
-    if (parts.length < 7) return;
-    const p = byName[parts[0].toLowerCase()];
-    if (!p) return;
+    if (parts.length < 7) { remainingLines.push(line); return; }
+    const p = byName[normalizeName(parts[0])];
+    if (!p) { remainingLines.push(line); return; }
     state.stats[dateStr][p.id] = {
       pts: Number(parts[1]) || 0, reb: Number(parts[2]) || 0, ast: Number(parts[3]) || 0,
       stl: Number(parts[4]) || 0, blk: Number(parts[5]) || 0, to: Number(parts[6]) || 0, gw: Number(parts[7]) || 0
     };
-    count++;
+    importedCount++;
   });
+
+  document.getElementById("boxCsvInput").value = remainingLines.join("\n");
+  document.getElementById("boxImportStatus").textContent =
+    `Imported ${importedCount} player line(s) for ${dateStr}. ${remainingLines.length ? remainingLines.length + " unmatched/malformed line(s) kept." : "All lines cleared."}`;
   saveState();
-  document.getElementById("boxImportStatus").textContent = `Imported ${count} player lines for ${dateStr}.`;
+  renderAll();
+}
+
+document.getElementById("btnImportBox").addEventListener("click", () => {
+  const dateStr = document.getElementById("boxDateInput").value;
+  const raw = document.getElementById("boxCsvInput").value.trim();
+  if (!dateStr || !raw) return showToast("Enter a date and paste CSV lines.");
+  const validDates = new Set(getAllDates());
+  if (!validDates.has(dateStr)) {
+    openConfirmModal(
+      "Off-Day Date Warning",
+      `${dateStr} is not a scheduled game date in the season config. Import stats anyway?`,
+      () => executeBoxImport(dateStr, raw),
+      "Import Anyway"
+    );
+    return;
+  }
+  executeBoxImport(dateStr, raw);
+});
+
+document.getElementById("btnCalcWeekWins").addEventListener("click", () => {
+  const wkNum = Number(document.getElementById("calcWeekSelect").value);
+  const wk = cfg.seasonWeeks.find(w => w.week === wkNum);
+  if (!wk) return;
+  const missingDays = (wk.days || []).filter(d => {
+    const dayMap = state.stats && state.stats[d.id];
+    return !dayMap || Object.keys(dayMap).length === 0;
+  });
+  if (missingDays.length) {
+    const msg = `Missing box scores for: ${missingDays.map(d => d.id).join(", ")}.`;
+    document.getElementById("calcWeekStatus").textContent = msg;
+    return showToast("Enter stats for all days in the week first.");
+  }
+  const pairs = state.matchups[String(wkNum)] || state.matchups[wkNum] || [];
+  const results = pairs.map(([a, b]) => resolveMatchupWinner(wkNum, a, b));
+  state.weekResults = state.weekResults || {};
+  state.weekResults[String(wkNum)] = results;
+  saveState();
+  renderAll();
+  showToast(`Week ${wkNum} wins calculated.`);
 });
 
 (async function boot() {
