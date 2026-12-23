@@ -370,11 +370,6 @@
 const APP_VERSION = "v4.2";
 const LEAGUE_PATH = "leagues/dean-unrivaled-s3";
 const COMMISH_PIN = "1234";
-window.addEventListener("error", e => {
-  document.body.insertAdjacentHTML("afterbegin",
-    `<div style="background:#7f1d1d;color:#fff;padding:10px;font-size:12px;z-index:9999;position:relative;">JS Error: ${e.message} (line ${e.lineno})</div>`
-  );
-});
 
 const firebaseConfig = {
   apiKey: "AIzaSyCvDNQW0pdB-D0sZf9dYSNbIeCcnM0roOI",
