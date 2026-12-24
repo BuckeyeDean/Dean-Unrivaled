@@ -4,6 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Dean Family Unrivaled 3v3</title>
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+<meta name="theme-color" content="#0f172a" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <style>
   :root {
     --bg: #0f172a; --card: #1e293b; --card2: #263349; --border: #334155;
@@ -220,7 +225,7 @@
       <div class="card">
         <div class="between">
           <h2>League Rules & Info</h2>
-          <span class="pill pos" id="rulesVersionBadge">v4.4</span>
+          <span class="pill pos" id="rulesVersionBadge">v4.5</span>
         </div>
         <ul id="rulesList" style="margin:8px 0; padding-left:18px; font-size:0.84rem; line-height:1.55;"></ul>
         <div class="muted" id="configSourceNote"></div>
@@ -388,7 +393,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 
 <script>
-const APP_VERSION = "v4.4";
+const APP_VERSION = "v4.5";
 const LEAGUE_PATH = "leagues/dean-unrivaled-s3";
 const COMMISH_PIN = "1234";
 const OWNER_TIEBREAK_ORDER = ["grace", "erin", "joey", "david"];
